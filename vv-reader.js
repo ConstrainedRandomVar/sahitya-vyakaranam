@@ -49,6 +49,14 @@
   applyPills();
   window.__vvApplyPills = applyPills;
 
+  // ---- commentary links (⚙ Settings · "Commentary links", Harsha 2026-10-29): the dashed underline on words a commentary's
+  // pratīka links to (CSS TKMCSS in build_unified_reading_view.js). ON by default; '0' = off → <html class="vv-notkm">. Applied at
+  // once, like the markers above; vv-settings.js re-runs it live (__vvApplyTkm).
+  function applyTkm() { var off = false; try { off = localStorage.getItem('vv_tkmark') === '0'; } catch (e) {}
+    document.documentElement.classList.toggle('vv-notkm', off); }
+  applyTkm();
+  window.__vvApplyTkm = applyTkm;
+
   // ---- reading text size (⚙ Settings · "Text size", Harsha 2026-10-21 #3) — scales ALL page text, not the layout: every px
   // font-size in the page's styles (and inline style attributes) becomes calc(Npx * var(--vvfs)), and rem/em follow the root.
   // NOT CSS zoom: zoom also scales the coordinates the word cards / laser / bookmark button are placed with (measured
@@ -87,6 +95,22 @@
     return [].slice.call(document.querySelectorAll('[id^="v-"]')).filter(function (a) { return a.offsetParent !== null; });
   }
   function barBottom() { var b = document.getElementById('reading-nav'); if (!b) return 0; var r = b.getBoundingClientRect(); return Math.max(0, r.bottom); }
+
+  // ---- reading mode (Harsha 2026-10-30; every screen size + one corner spot 2026-11-03): the faint round corner button (above the
+  // page-report pill) hides the sticky bar (and the in-text search row) so the text fills the screen; the same spot, icon flipped, or Esc brings it back. Never remembered: a page opens with the header,
+  // since the reader first picks the chapter and verse. The line under the bar stays where it was on screen.
+  var ICON_OUT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
+  var ICON_IN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>';
+  function readMode(on) {
+    var root = document.documentElement;
+    if (on === root.classList.contains('vv-readmode')) return;
+    var probe = document.elementFromPoint(window.innerWidth / 2, barBottom() + 6);
+    if (probe && probe.closest('#reading-nav,#vvs,.vvr-pop,.vvr-drawer,.vvr-read,.vvr-unread')) probe = null;
+    var t0 = probe ? probe.getBoundingClientRect().top : 0;
+    if (on) closePop();
+    root.classList.toggle('vv-readmode', on);
+    if (probe) window.scrollBy(0, probe.getBoundingClientRect().top - t0);
+  }
   function currentRef() {
     var y = barBottom() + 12, list = anchors(), pick = null;
     for (var i = 0; i < list.length; i++) { if (list[i].getBoundingClientRect().top <= y) pick = list[i]; else break; }
@@ -117,6 +141,10 @@
     + '.vv-credit{max-width:860px;margin:28px auto 18px;padding:10px 16px 0;border-top:1px solid var(--line,#e5ded0);font:12px/1.5 system-ui,-apple-system,sans-serif;color:var(--muted,#7a6a55);text-align:center}.vv-credit a{color:inherit;text-decoration:underline}'
     + '.vvr-tools{display:inline-flex;gap:4px;align-items:center;margin-left:auto}'
     + '#reading-nav .rn-picker+.vvr-tools{margin-left:6px}'
+    + ':root.vv-readmode #reading-nav,:root.vv-readmode #vvs{display:none!important}'
+    + '.vvr-read,.vvr-unread{display:none;position:fixed;right:14px;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:950;width:38px;height:38px;padding:0;border-radius:50%;align-items:center;justify-content:center;border:1px solid var(--line,var(--rule,#ddd));background:var(--card,var(--bg,#fff));color:var(--ink,#222);opacity:.6;box-shadow:0 1px 6px rgba(0,0,0,.15);cursor:pointer}'
+    + '.vvr-read{display:flex}:root.vv-readmode .vvr-read{display:none}:root.vv-readmode .vvr-unread{display:flex}.vvr-read svg,.vvr-unread svg{width:16px;height:16px}'
+    + '.vvr-read:hover,.vvr-unread:hover{opacity:1}'
     + '.vvr-btn{font:inherit;font-size:15px;line-height:1;border:1px solid var(--line,var(--rule,#ddd));background:var(--card,var(--bg,#fff));color:var(--ink,#222);border-radius:8px;padding:4px 7px;cursor:pointer}'
     + '.vvr-btn:hover{border-color:var(--brand,#d97706)}.vvr-btn.on{color:var(--brand,#d97706)}'
     + '.vvr-float{position:fixed;right:14px;bottom:14px;z-index:900;display:flex;gap:6px;background:var(--card,var(--bg,#fff));border:1px solid var(--line,var(--rule,#ddd));border-radius:12px;padding:6px;box-shadow:0 2px 10px rgba(0,0,0,.12)}'
@@ -163,7 +191,7 @@
     + '.vvr-hint{font:13px/1.45 system-ui,sans-serif;color:var(--muted,#6b6455);margin:-4px 0 12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}'
     + '.vvr-hint a{color:var(--brand,#b45309)}.vvr-hint-x{border:0;background:transparent;color:inherit;cursor:pointer;font-size:12px;padding:0 4px;margin-left:2px}'
     + '.vvr-lnote{margin-left:6px;font:11px system-ui,sans-serif;color:var(--brand,#b45309);text-decoration:none;border:1px solid var(--line,#ddd);border-radius:6px;padding:0 5px}'
-    + '@media print{.vvr-tools,.vvr-float,.vvr-drawer,.vvr-nb,.vvr-sel,.vvr-pop,.vvr-hint,.vvr-lnote{display:none!important}}';
+    + '@media print{.vvr-tools,.vvr-float,.vvr-read,.vvr-unread,.vvr-drawer,.vvr-nb,.vvr-sel,.vvr-pop,.vvr-hint,.vvr-lnote{display:none!important}}';
 
   var popEl = null;
   function closePop() { if (popEl) { popEl.remove(); popEl = null; } }
@@ -178,7 +206,7 @@
     return popEl;
   }
   document.addEventListener('mousedown', function (e) { if (popEl && !popEl.contains(e.target) && !(e.target.closest && e.target.closest('.vvr-btn,.vvr-sel'))) closePop(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePop(); closeDrawer(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePop(); closeDrawer(); readMode(false); } });
 
   // ---- bookmark + "add to collection…" popover (shared by the bar ☆ and the selection ☆) ----
   function collectPopover(bid, anchor, isNew) {
@@ -461,7 +489,7 @@
 
   // ---- fold-out controls (registry in VVStore.folds; ⚙ default per type; per-page buttons don't change the default) ----
   function presentFolds() { return S.folds.list().filter(function (f) { return document.querySelector(f.selector); }); }
-  function setFold(f, open) { [].forEach.call(document.querySelectorAll(f.selector), function (d) { d.open = open; }); }
+  function setFold(f, open) { [].forEach.call(document.querySelectorAll(f.selector), function (d) { if (d.open !== open) { d.__vvFold = 1; d.open = open; } }); }   // __vvFold: the reader's own choice (⚙ / ⇕) — tippani.js keeps such a run open
   function applyFoldDefaults() { presentFolds().forEach(function (f) { if (S.folds.get(f.key) === 'expanded') setFold(f, true); }); }
   document.addEventListener('vv:lane', function () { applyFoldDefaults(); });   // folds that arrive with a lazy lane (Pūrṇānandī in the Ratnaprabhā lane)
   function foldPopover(anchor) {
@@ -560,6 +588,14 @@
     var gearBtn = el('button', { class: 'vvr-btn vvr-gear', type: 'button', title: 'Menu — settings, library, save offline, help', 'aria-label': 'Menu', 'aria-haspopup': 'true' }, '☰');
     gearBtn.addEventListener('click', function () { withSettings(function () { VVSettings.menu(gearBtn); }); });
     tools.appendChild(gearBtn);
+    if (bar) {
+      var readBtn = el('button', { class: 'vvr-read', type: 'button', title: 'Reading mode — hide the header', 'aria-label': 'Reading mode' }, ICON_OUT);
+      readBtn.addEventListener('click', function () { readMode(true); });
+      document.body.appendChild(readBtn);   // enter and exit share one corner spot (only the icon flips), every screen size
+      var unread = el('button', { class: 'vvr-unread', type: 'button', title: 'Show the header', 'aria-label': 'Show the header' }, ICON_IN);
+      unread.addEventListener('click', function () { readMode(false); });
+      document.body.appendChild(unread);
+    }
     // टीका ⇕ (before ☰) — on load if the page has fold-outs, and again when a lazy lane brings some (Pūrṇānandī arrives with the
     // Ratnaprabhā lane: the BS pages had no button at all — Harsha 2026-10-26)
     var foldBtn = null;
@@ -580,7 +616,9 @@
     // copyright / provenance line at the foot of every reading page (Harsha 2026-10-21, after Tamal Maharaj's disclaimer) —
     // not on the sister site, whose texts are not Sringeri's. Same wording as the homepage (app.js).
     if (S.SITE !== 'sahitya' && !document.querySelector('.vv-credit')) {
-      var cr = el('footer', { class: 'vv-credit' }); cr.innerHTML = 'Texts © their respective owners — principally Sri Sharada Peetham, Sringeri — see <a href="about.html">Sources</a>. Translations and grammatical apparatus are new (partly machine-made).';
+      // a page with the गोविन्दप्रसादिनी ṭippaṇī lane (tippani.js) also names its owner (Harsha 2026-10-30)
+      var tpn = document.querySelector('button[data-side="tippani"]') ? ' The <span class="dv">गोविन्दप्रसादिनी</span> notes (Kailash Ashram editions of the Īśā, Kena, Kaṭha, Praśna, Muṇḍaka, Māṇḍūkya, Taittirīya, Aitareya, Chāndogya and Bṛhadāraṇyaka Upaniṣads) © Shri Kailash Ashram, Rishikesh.' : '';
+      var cr = el('footer', { class: 'vv-credit' }); cr.innerHTML = 'Texts © their respective owners — principally Sri Sharada Peetham, Sringeri — see <a href="about.html">Sources</a>.' + tpn + ' Translations and grammatical apparatus are new (partly machine-made).';
       document.body.appendChild(cr); }
     // in-text search (🔍 next to ☆ 📝, 2026-10-13) — vv-insearch.js shows itself only on texts the search site indexes
     var isrc = document.createElement('script'); isrc.src = 'vv-insearch.js'; isrc.async = true; document.head.appendChild(isrc);
@@ -659,13 +697,32 @@
 // (commentary), the two cards peek.js controls, on every reading page and every renderer (all mark a pinned card .pinned). Added here
 // at run time so no builder changes. The report carries what the reader saw: the word (as printed, whatever script is showing), the
 // card's own text (meaning, grammar, peel, any ⚑ editorial note), the verse, the layer, the word's key (data-k) and a link back.
-// Sent through FormSubmit (fetch, no script from them — offline-safe); if that fails, the reader's mail app opens with the same text.
-// Hidden with the other report buttons by ⚙ "report-an-issue buttons" (vv-store.js, html.vv-no-report).
+// Sent to our Google Apps Script relay (plain fetch, no third-party script — offline-safe); if it does not confirm, the reader's
+// mail app opens with the same text.
+// ALWAYS shown (Harsha 2026-11-03): ⚙ "floating ⚑ Report button" (html.vv-no-report) hides only the page/gym buttons — this row
+// appears only on a card the reader pinned, so it never clutters the page (a reader who hid the floating button lost it unawares).
 (function () {
   'use strict';
   if (window.__vvWordReport) return; window.__vvWordReport = true;
   var MAIL = 'narayanamurthysharma@gmail.com';
-  var ENDPOINT = 'https://formsubmit.co/ajax/' + MAIL;
+  // Report delivery (Harsha 2026-11-03): our Google Apps Script relay (narayanamurthysharma@'s "adhyayana-sahakari reports" script —
+  // emails the full report as "[vv-report] <subject>", keeps a Sheet copy, answers {ok:true}) with a 15 s limit; if it does not
+  // confirm, the reader's mail app opens with the same text. FormSubmit was dropped (outage 2026-11-03 left phones hanging) and
+  // Formspree too (over its free cap it answers success but only holds the report). Same in reporter.js + app.js — keep in step.
+  var RELAY = 'https://script.google.com/macros/s/AKfycbx5m6cln3vbabv_wMq2Rlg6phAzdd1gMJXsf5jmb7OVC_62ULg3wPafuLK6i7593cFwAw/exec';
+  function post(url, opt, ms) {   // fetch with a hard time limit
+    var c = window.AbortController ? new AbortController() : null, t;
+    if (c) opt.signal = c.signal;
+    return Promise.race([fetch(url, opt), new Promise(function (_, no) { t = setTimeout(function () { if (c) c.abort(); no(new Error('timeout')); }, ms); })])
+      .then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function sendReport(d) {   // d = {name, email, subject, message} → resolves once the relay confirmed it; rejects otherwise
+    return post(RELAY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ name: d.name || '', email: d.email || '', subject: d.subject, page: location.href, message: d.message }) }, 15000)
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { if (!(j && j.ok === true)) throw new Error('not accepted'); });
+  }
+
   var NAME_KEY = 'sandhiQuizReporterName', EMAIL_KEY = 'sandhiQuizReporterEmail';   // the same keys as the gym's reporter (app.js)
   var KINDS = ['Meaning', 'Grammar (vibhakti, kāraka, dhātu …)', 'Samāsa vigraha', 'The text itself (a misprint, a wrong reading)', 'A link that lands in the wrong place', 'Something else'];
   var lastWord = null;
@@ -728,7 +785,6 @@
     '.vvrep-row{margin-top:8px;padding-top:6px;border-top:1px solid var(--tipline,rgba(128,128,128,.35));text-align:right}' +
     '.vvrep-row button{font:12px/1.3 system-ui,sans-serif;background:none;border:0;padding:2px 0;color:inherit;opacity:.72;cursor:pointer}' +   // the card's own ink: cards invert against the page theme
     '.vvrep-row button:hover{opacity:1;text-decoration:underline}' +
-    'html.vv-no-report .vvrep-row{display:none!important}' +
     '#vvrep-ov{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '#vvrep-box{background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd);border-radius:14px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:14px/1.45 system-ui,sans-serif;box-sizing:border-box}' +
     '#vvrep-box h3{margin:0 0 2px;font-size:16px}#vvrep-box .w0{font:600 18px/1.4 "Noto Serif Devanagari",serif;margin:0 0 2px}' +
@@ -771,11 +827,7 @@
       var message = 'Problem: ' + kind + '\n' + (note ? 'Details: ' + note + '\n' : '') + '\n' + details(c);
       if ($('vvrep-hp').value) { close(); return; }   // a bot filled the hidden field
       go.disabled = true; st.textContent = 'Sending…';
-      fetch(ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: name || '(anonymous)', email: email || '', _replyto: email || undefined, _subject: subject, _template: 'box', _captcha: 'false', message: message })
-      }).then(function (r) { return r.ok ? r.json() : { success: 'false' }; }).then(function (j) {
-        if (String(j && j.success) !== 'true') throw new Error('not accepted');
+      sendReport({ name: name, email: email, subject: subject, message: message }).then(function () {
         st.textContent = 'Sent — thank you.'; go.style.display = 'none'; $('vvrep-x').textContent = 'Close';
       }).catch(function () {
         // offline or the form service refused: hand the same report to the reader's mail app

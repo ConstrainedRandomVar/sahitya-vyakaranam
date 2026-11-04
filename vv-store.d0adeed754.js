@@ -165,7 +165,7 @@
   }
   var SEARCH_TAB = 'vv-search', KOSHA_TAB = 'vv-kosha';
 
-  // ---- page controls the reader can hide (⚙ Settings, Harsha 2026-10-21 batch 2): the ⚑/🚩 report-an-issue buttons (SHOWN by
+  // ---- page controls the reader can hide (⚙ Settings, Harsha 2026-10-21 batch 2): the floating ⚑/🚩 report buttons — page + gym, NOT the word-card ⚑ row (SHOWN by
   // default; vv_show_report='0' hides) and the ⇉ Share reading starter (HIDDEN by default; vv_show_share='1' shows — a presenter
   // link ?session=…&role=present always shows it, so a class in progress is never cut off). CSS classes on <html>. ----
   function applyChrome() {
@@ -193,6 +193,7 @@
     { key: 'brha-shastraprakashika', label: 'शास्त्रप्रकाशिका', sub: 'वार्तिक-टीका · Bṛhad', selector: 'details.vk-tk:not(.vs-tk):not(.vs-fold)' },
     { key: 'brha-laghusangraha', label: 'लघुसङ्ग्रहा टीका', sub: 'वार्तिकसार-टीका · Bṛhad', selector: 'details.vs-tk' },
     { key: 'brha-vartikasara', label: 'वार्तिकसारः', sub: 'block (with its ṭīkā) · Bṛhad', selector: 'details.vs-fold' },
+    { key: 'tippani', label: 'गोविन्दप्रसादिनी notes', sub: 'टिप्पणी runs · Upaniṣads (folded = a thin bar)', selector: 'details.tpn-run' },
     { key: 'bs-purnanandi', label: 'पूर्णानन्दी', sub: 'रत्नप्रभा-टीका · Brahmasūtra', selector: 'details.tk-sub[data-sub="purnanandi"]' },
   ];
   var folds = {
