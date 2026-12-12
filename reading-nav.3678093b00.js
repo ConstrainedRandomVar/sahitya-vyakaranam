@@ -39,10 +39,59 @@
     Gita: ['अध्याय', 'श्लोक'], Isha: ['अध्याय', 'मन्त्र'], Kena: ['खण्ड', 'मन्त्र'], Kena_pada: ['खण्ड', 'मन्त्र'], Kena_vakya: ['खण्ड', 'मन्त्र'],
     Kathaka: ['अध्याय', 'वल्ली', 'मन्त्र'], Prashna: ['प्रश्न', 'मन्त्र'], Mundaka: ['मुण्डक', 'खण्ड', 'मन्त्र'],
     Mandukya: ['प्रकरण', 'मन्त्र'], Aitareya: ['अध्याय', 'खण्ड', 'मन्त्र'], Chandogya: ['अध्याय', 'खण्ड', 'मन्त्र'],
+    Kaivalya: ['अध्याय', 'मन्त्र'],   // refs 1.N like Isha (the print has no division)
     Taitiriya: ['वल्ली', 'अनुवाक', 'मन्त्र'], Brha: ['अध्याय', 'ब्राह्मण', 'मन्त्र'], BS: ['अध्याय', 'पाद', 'सूत्र'],
     VC: ['श्लोक'], PD: ['अध्याय', 'श्लोक'], AB: ['श्लोक'], UPS: ['श्लोक'], SAD: ['श्लोक'], Vicharasagara: ['तरङ्ग', 'आवर्त'],
   };
   const FALLBACK = ['भाग', 'उप', 'क्रम', 'मन्त्र'];
+
+  // TEXT NAMES — THE ONE table of what each text is called in the sticky locator (full name on wide screens, a standard scholarly
+  // abbreviation on phones ≤640px) and in the in-text search's result refs («क.उ. १।२।९», vv-insearch.js). Keyed by the LEVELS key
+  // (the slug the page mounts with); `out` = the reading-view file slug (reading-<out>[-N].html) so a consumer that only knows the
+  // file can look it up too (nameFor accepts either). A text not listed shows NO label — never a guessed one. A new text = one line.
+  // (Swamiji 2026-12-06 batch: "use standard conventions".)
+  const TEXT_NAMES = {
+    Isha: { out: 'isha', full: 'ईशावास्योपनिषत्', abbr: 'ई.उ.' },
+    Kena: { out: 'kena', full: 'केनोपनिषत्', abbr: 'के.उ.' },
+    Kathaka: { out: 'kathaka', full: 'कठोपनिषत्', abbr: 'क.उ.' },
+    Prashna: { out: 'prashna', full: 'प्रश्नोपनिषत्', abbr: 'प्र.उ.' },
+    Mundaka: { out: 'mundaka', full: 'मुण्डकोपनिषत्', abbr: 'मु.उ.' },
+    Mandukya: { out: 'mandukya', full: 'माण्डूक्योपनिषत्', abbr: 'मा.उ.' },
+    Taitiriya: { out: 'taitiriya', full: 'तैत्तिरीयोपनिषत्', abbr: 'तै.उ.' },
+    Aitareya: { out: 'aitareya', full: 'ऐतरेयोपनिषत्', abbr: 'ऐ.उ.' },
+    Chandogya: { out: 'chandogya', full: 'छान्दोग्योपनिषत्', abbr: 'छा.उ.' },
+    Brha: { out: 'brha', full: 'बृहदारण्यकोपनिषत्', abbr: 'बृ.उ.' },
+    Shveta: { out: 'shveta', full: 'श्वेताश्वतरोपनिषत्', abbr: 'श्वे.उ.' },
+    Kaivalya: { out: 'kaivalya', full: 'कैवल्योपनिषत्', abbr: 'कै.उ.' },
+    Gita: { out: 'gita', full: 'भगवद्गीता', abbr: 'गी.' },
+    BS: { out: 'bs', full: 'ब्रह्मसूत्राणि', abbr: 'ब्र.सू.' },
+    VC: { out: 'vc', full: 'विवेकचूडामणिः', abbr: 'वि.चू.' },
+    PD: { out: 'pd', full: 'पञ्चदशी', abbr: 'पं.' },
+    AB: { out: 'ab', full: 'आत्मबोधः', abbr: 'आ.बो.' },
+    UPS: { out: 'ups', full: 'उपदेशसारः', abbr: 'उ.सा.' },
+    SAD: { out: 'sad', full: 'सद्दर्शनम्', abbr: 'स.द.' },
+    SVS: { out: 'svs', full: 'सर्ववेदान्तसिद्धान्तसारसङ्ग्रहः', abbr: 'स.वे.सि.सा.सं.' },
+    DDV: { out: 'ddv', full: 'दृग्दृश्यविवेकः', abbr: 'दृ.दृ.वि.' },
+    RG: { out: 'rg', full: 'श्रीरमणगीता', abbr: 'र.गी.' },
+    Vicharasagara: { out: 'vicharasagara', full: 'विचारसागरः', abbr: 'वि.सा.' },
+    PrapanchaMithyatva: { out: 'prapancha-mithyatva', full: 'ब्रह्मसूत्रे प्रपञ्चमिथ्यात्वम्', abbr: 'प्र.मि.' },   // monograph (no locator)
+    VRK: { out: 'vrk-gita-upanishads', full: 'गीता उपनिषदश्च', abbr: 'गी.उ.' },                                      // monograph (no locator)
+    RMD: { out: 'ramodanta', full: 'श्रीरामोदन्तम्', abbr: 'रामो.' },                                                 // sister site
+  };
+  const BY_OUT = {}; for (const k in TEXT_NAMES) BY_OUT[TEXT_NAMES[k].out] = TEXT_NAMES[k];
+  Object.keys(LEVELS).forEach(function (k) { if (/_/.test(k) && TEXT_NAMES[k.split('_')[0]]) TEXT_NAMES[k] = TEXT_NAMES[k.split('_')[0]]; });   // Kena_pada / Kena_vakya
+  function nameFor(key) { return (key != null && (TEXT_NAMES[key] || BY_OUT[key])) || null; }
+  // the locator label (and the name-only label of a page without a locator): full name, abbreviation on phones (LABEL_CSS)
+  function labelHtml(key) {
+    const n = nameFor(key); if (!n) return '';
+    return '<span class="rn-text" data-abbr="' + esc(n.abbr) + '" title="' + esc(n.full) + '"><span class="rn-tf">' + esc(n.full) + '</span><span class="rn-ta">' + esc(n.abbr) + '</span></span>';
+  }
+  // a verse ref in Devanāgarī digits with daṇḍa separators («1.2.9» → «१।२।९»; «3.15 · kārikā» → «३।१५ · kārikā»)
+  function devRef(ref) {
+    return String(ref).replace(/\d+(?:\.\d+)*/, function (m) { return m.replace(/\d/g, function (d) { return '०१२३४५६७८९'[d]; }).replace(/\./g, '।'); });
+  }
+  const LABEL_CSS = '.rn-text{font-family:"Noto Serif Devanagari",serif;font-weight:700;font-size:15px;color:var(--moola,var(--ink,#111));white-space:nowrap;align-self:center;margin-right:4px}'
+    + '.rn-text .rn-ta{display:none}@media (max-width:640px){.rn-text .rn-tf{display:none}.rn-text .rn-ta{display:inline}}';
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
@@ -82,7 +131,8 @@
 .reading-nav select{font:inherit;font-size:14px;color:var(--ink,#111);background:var(--bg,#fff);border:1px solid var(--line,#ccc);border-radius:8px;padding:5px 9px;min-width:64px}
 .v{scroll-margin-top:78px}
 @keyframes navflash{0%{background:rgba(120,120,180,.28)}100%{background:transparent}}
-.v.navhit{animation:navflash 1.6s ease-out}`;
+.v.navhit{animation:navflash 1.6s ease-out}
+${LABEL_CSS}`;
 
   // Render cascading <select>s into `container` and wire them. Returns a small controller.
   function mount(container, opts) {
@@ -91,10 +141,19 @@
     const slug = opts.slug;
     const levels = levelsFor(slug, refs);
     const nlev = levels.length;
-    if (refs.length < 2 && opts.mode !== 'callback') { container.innerHTML = ''; return { getRef: () => refs[0] || null, setRef: () => {}, setRefs: () => {}, refresh: () => {} }; }
+    // the text's name left of the first select (reading pages only — the in-app picker sits under its own text heading)
+    const label = opts.mode === 'jump' && opts.textLabel !== false ? labelHtml(slug) : '';
+    // WRONG-PAGE ANCHOR (2026-12-06, Kaṭha/Muṇḍaka page merge): arriving with #v-<ref> for a verse that lives on ANOTHER page of this
+    // text (an old link to reading-kathaka-2.html#v-1.2.5 from when page 2 was vallī 1.2) → forward there, keeping ?query and #hash.
+    if (opts.mode === 'jump' && opts.pageByRef && opts.curFile != null && typeof location !== 'undefined' && typeof document !== 'undefined') {
+      let h0 = (location.hash || '').replace(/^#v-/, ''); try { h0 = decodeURIComponent(h0); } catch (e) {}
+      const f0 = h0 && /^#v-/.test(location.hash) ? opts.pageByRef[h0] : null;
+      if (f0 && f0 !== opts.curFile && !document.getElementById('v-' + h0) && !document.getElementById('vb-' + h0)) { location.replace(f0 + location.search + location.hash); return { getRef: () => h0, setRef: () => {}, setRefs: () => {}, refresh: () => {} }; }
+    }
+    if (refs.length < 2 && opts.mode !== 'callback') { container.innerHTML = label; if (label) container.classList.add('reading-nav'); return { getRef: () => refs[0] || null, setRef: () => {}, setRefs: () => {}, refresh: () => {} }; }
 
     container.classList.add('reading-nav');   // so ReadingNav.STYLE applies regardless of the container's id
-    container.innerHTML = levels.map((lb, i) => `<label class="navlvl"><span>${esc(lb)}</span><select data-lvl="${i}"></select></label>`).join('');
+    container.innerHTML = label + levels.map((lb, i) => `<label class="navlvl"><span>${esc(lb)}</span><select data-lvl="${i}"></select></label>`).join('');
     const sels = [].slice.call(container.querySelectorAll('select'));
 
     function chosen(uptoLevel) { const a = []; for (let i = 0; i <= uptoLevel; i++) a.push(sels[i].value); return a; }
@@ -184,5 +243,5 @@
     return { getRef: currentRef, setRef, setRefs, refresh: () => setRef(currentRef()) };
   }
 
-  return { LEVELS, FALLBACK, levelsFor, comps, optionsFor, esc, STYLE, mount };
+  return { LEVELS, FALLBACK, TEXT_NAMES, nameFor, labelHtml, devRef, LABEL_CSS, levelsFor, comps, optionsFor, esc, STYLE, mount };
 });

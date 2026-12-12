@@ -13,6 +13,12 @@
   var SEARCH = '../prasthanatrayi-search/';
 
   var L = null;   // window.SVLinks (lib/sv-links.js, from the search site)
+  // a hit's ref carries the text's standard abbreviation («क.उ. १।२।९») from THE one name table (reading-nav.js TEXT_NAMES, inlined in
+  // the page); a page without it (monographs) has the name label the table rendered (.rn-text[data-abbr]); neither → the bare ref
+  function abbr() { var n = window.ReadingNav && window.ReadingNav.nameFor && window.ReadingNav.nameFor(OUT); if (n) return n.abbr;
+    var lb = document.querySelector('.rn-text[data-abbr]'); return lb ? lb.getAttribute('data-abbr') : ''; }
+  function devRef(r) { return String(r).replace(/\d+(?:\.\d+)*/, function (x) { return x.replace(/\d/g, function (d) { return '०१२३४५६७८९'[d]; }).replace(/\./g, '।'); }); }
+  function refLabel(r) { var a = abbr(); return (a ? a + ' ' : '') + devRef(r); }
   var TEXTS = {};
   // public profile: never search a layer the profile hides (CLAUDE.md #9f)
   var HIDE = (window.VV_PROFILE && window.VV_PROFILE.hide) || [];
@@ -65,7 +71,7 @@
     '#vvs .res{max-height:42vh;overflow:auto;border-top:1px solid #e7e5e4;padding:4px 12px 8px;max-width:1100px;margin:0 auto}' +
     ':root[data-theme=dark] #vvs .res{border-color:#44403c}' +
     '#vvs .h{display:flex;gap:10px;padding:5px 6px;border-radius:5px;cursor:pointer;align-items:baseline}#vvs .h:hover,#vvs .h.cur{background:rgba(217,119,6,.12)}' +
-    '#vvs .h .r{font:12px system-ui;color:#78716c;white-space:nowrap;min-width:92px}#vvs .h .l{font:12px "Noto Serif Devanagari",serif;color:#a16207;white-space:nowrap;min-width:84px}' +
+    '#vvs .h .r{font:13px "Noto Serif Devanagari",serif;color:#78716c;white-space:nowrap;min-width:104px}#vvs .h .l{font:12px "Noto Serif Devanagari",serif;color:#a16207;white-space:nowrap;min-width:84px}' +
     '#vvs .h .s{font:15px "Noto Serif Devanagari",serif}#vvs .h mark{background:#fde68a;color:inherit;border-radius:2px}' +
     ':root[data-theme=dark] #vvs .h mark{background:#8a7414;color:#fff}#vvs .h .o{font:11px system-ui;color:#a8a29e}' +
     '@media(max-width:640px){#vvs.slim .row2{display:none}#vvs.slim .scope{display:none}}' +
@@ -143,7 +149,8 @@
     res.innerHTML = HITS.slice(0, 400).map(function (h, i) {
       var raw2 = SS.snippet(h.b, h.ex), sn = esc(raw2).split(SS.M1).join('<mark>').split(SS.M2).join('</mark>');
       var i1 = raw2.indexOf(SS.M1), i2 = raw2.indexOf(SS.M2); h.mt = (i1 >= 0 && i2 > i1) ? raw2.slice(i1 + 1, i2) : raw.trim();
-      return '<div class="h" data-i="' + i + '"><span class="r">' + esc(h.b._ref) + (h.b._file === HERE ? '' : ' ↗') + '</span><span class="l">' + h.b._layer +
+      h.ctx = (i1 >= 0 && i2 > i1 && L.hlCtx) ? L.hlCtx(raw2, SS.M1, SS.M2) : '';   // ?hb=&ha= → the page marks THIS occurrence (#9e)
+      return '<div class="h" data-i="' + i + '"><span class="r">' + esc(refLabel(h.b._ref)) + (h.b._file === HERE ? '' : ' ↗') + '</span><span class="l">' + h.b._layer +
         (h.p ? ' <span class="o">possible</span>' : '') + '</span><span class="s">' + sn + '</span></div>'; }).join('') +
       (HITS.length > 400 ? '<div class="st">… first 400 shown</div>' : '');
     box.querySelector('.pos').textContent = HITS.length ? '0/' + HITS.length : '';
@@ -160,18 +167,19 @@
     box.querySelector('.pos').textContent = (i + 1) + '/' + HITS.length;
     var b = h.b, side = b._side;
     if (b._file !== HERE) {   // another chapter page: let sync.js's ?hl= highlighter land it; vvsq reopens this panel there
-      location.href = b._file + '?hl=' + encodeURIComponent(h.mt) + (side ? '&side=' + side + (b.c.tk ? '&vk=' + encodeURIComponent(b.c.tk) : '') : '') +
+      location.href = b._file + '?hl=' + encodeURIComponent(h.mt) + h.ctx + (side ? '&side=' + side + (b.c.tk ? '&vk=' + encodeURIComponent(b.c.tk) : '') : '') +
         (b._layer !== 'मूलम्' ? '&vw=1' : '') +
         '&vvsq=' + encodeURIComponent(inp.value.trim()) + '&vvsi=' + i + (b._exact ? '#v-' + encodeURIComponent(b._ref) : b._near ? '&vn=' + encodeURIComponent(b._near) + '#v-intro' : '');
       return;
     }
     REVEAL = b._layer !== 'मूलम्';   // a commentary hit: show the commentary if the reader is in mūla-only mode
-    highlightHere(h.mt, side, b.c.tk, b._exact ? 'v-' + b._ref : b._near ? 'v-intro' : null, b._near && !b._exact ? 'v-' + b._near : '');
+    highlightHere(h.mt, h.ctx, side, b.c.tk, b._exact ? 'v-' + b._ref : b._near ? 'v-intro' : null, b._near && !b._exact ? 'v-' + b._near : '');
   }
   // ---- in-place landing: sync.js's own ?hl= highlighter (window.__vvLand), scrolled to land BELOW the nav + this bar ----
-  function highlightHere(term, side, vk, vid, vn) {
+  function highlightHere(term, ctx, side, vk, vid, vn) {
     if (!window.__vvLand) return;
-    window.__vvLand(term, {side: side || null, vk: vk || null, id: vid || '', vn: vn || '', reveal: REVEAL, scrollTo: function (hit) {
+    var cq = new URLSearchParams(ctx || '');
+    window.__vvLand(term, {side: side || null, vk: vk || null, id: vid || '', vn: vn || '', hb: cq.get('hb') || '', ha: cq.get('ha') || '', reveal: REVEAL, scrollTo: function (hit) {
       var y = hit.getBoundingClientRect().top + scrollY - box.getBoundingClientRect().bottom - 70; scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }});
   }
   function boot() {

@@ -1,0 +1,511 @@
+<!doctype html><html lang="sa"><head><script data-vv-theme>(function(){var d=document.documentElement,K="vv_theme",m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),last=null;function pref(){try{var t=localStorage.getItem(K);return t==="light"||t==="dark"?t:""}catch(e){return ""}}function apply(){last=pref()||(m&&m.matches?"dark":"light");d.setAttribute("data-theme",last)}apply();if(m&&m.addEventListener)m.addEventListener("change",function(){if(!pref())apply()});window.addEventListener("storage",function(e){if(e.key===K)apply()});try{new MutationObserver(function(){var v=d.getAttribute("data-theme");if(v!==last&&(v==="light"||v==="dark")){last=v;try{localStorage.setItem(K,v)}catch(e){}}}).observe(d,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}window.__vvTheme={get:pref,set:function(v){try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}apply()}}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>मूकपञ्चशती (Mūka Pañcaśatī)</title><style>:root{--bg:#fbfaf7;--card:#fff;--ink:#20242c;--muted:#6b7280;--line:#e6e2da;--moola:#7c5a1e;--mng:#15803d;--morph:#1a56db;--role:#b45309;--sam:#6d28d9;--brand:#4f46e5;--tm:#a7f3d0;--topicbg:#edf1f8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14161a;--card:#1c1f26;--ink:#e6e8ec;--muted:#bcc2cb;--line:#2b2f38;--moola:#d9b877;--mng:#83e0a0;--morph:#7ab0ff;--role:#f8b06a;--sam:#c9b6f7;--brand:#a5b4fc;--tm:#15803d;--topicbg:#1e2431}}
+:root[data-theme=dark]{--bg:#14161a;--card:#1c1f26;--ink:#e6e8ec;--muted:#bcc2cb;--line:#2b2f38;--moola:#d9b877;--mng:#83e0a0;--morph:#7ab0ff;--role:#f8b06a;--sam:#c9b6f7;--brand:#a5b4fc;--tm:#15803d;--topicbg:#1e2431}
+/* महावाक्य hue (#9c named token) + verse-level identity pill, ALWAYS shown (no toggle since 2026-09-22); two shades by sub-type, styled hover note (not native title=) */
+:root{--maha:#db2777}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--maha:#f472b6}}:root[data-theme=dark]{--maha:#f472b6}
+:root{--tarka:#5b6472;--drs:#a16207}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tarka:#9aa7b8;--drs:#fcd34d}}:root[data-theme=dark]{--tarka:#9aa7b8;--drs:#fcd34d}
+/* प्रमाण reserved hue (#9c named token, 298°) — reserved in every renderer palette; graded refs only (VC, SD so far) */
+:root{--praman:#ad24b2;--prb-shruti:#5c0f60;--prb-yukti:#7a1a7e;--prb-anubhava:#9d1fa2}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--praman:#e67bea;--prb-shruti:#d977de;--prb-yukti:#e67bea;--prb-anubhava:#f3b6f5}}:root[data-theme=dark]{--praman:#e67bea;--prb-shruti:#d977de;--prb-yukti:#e67bea;--prb-anubhava:#f3b6f5}
+/* gloss-card accent + separator — the card is INVERTED (bg=--ink), so these flip with the theme (#9c; a literal light accent vanished on the light dark-mode card) */
+:root{--tipacc:#a7f3d0;--tipline:rgba(255,255,255,.2)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tipacc:#065f46;--tipline:rgba(0,0,0,.18)}}:root[data-theme=dark]{--tipacc:#065f46;--tipline:rgba(0,0,0,.18)}
+/* प्रमाण श्रुति/युक्ति/अनुभव pills — ONE reserved hue --praman (298°), 3 explicit lightness steps (AA ≥4.5:1 on the tinted pill, both themes); always-on; COPY-SAFE (empty span + ::after + user-select:none) */
+.prb{display:inline-block;font-size:10px;font-weight:700;line-height:1.4;padding:0 6px;border-radius:9px;margin-inline-end:4px;vertical-align:1px;border:1px solid;font-family:"Noto Serif Devanagari",serif;user-select:none;-webkit-user-select:none;-moz-user-select:none}
+.prb-shruti{color:var(--prb-shruti);border-color:var(--prb-shruti);background:color-mix(in srgb,var(--praman) 12%,transparent)}
+.prb-yukti{color:var(--prb-yukti);border-color:var(--prb-yukti);background:color-mix(in srgb,var(--praman) 12%,transparent)}
+.prb-anubhava{color:var(--prb-anubhava);border-color:var(--prb-anubhava);background:color-mix(in srgb,var(--praman) 12%,transparent)}
+.prb-shruti::after{content:"श्रुतिः"}.prb-yukti::after{content:"युक्तिः"}.prb-anubhava::after{content:"अनुभवः"}
+.maha-mark{display:inline-block;position:relative;font-size:10px;font-weight:700;line-height:1.4;padding:0 6px;border-radius:9px;margin-inline-end:5px;vertical-align:1px;border:1px solid var(--maha);color:var(--maha);font-family:"Noto Serif Devanagari",serif;cursor:help;user-select:none;-webkit-user-select:none;-moz-user-select:none}
+.maha-mark::before{content:"महावाक्यम्"}   /* label via generated content — never captured by copy/select */
+.maha-mark-muk{background:color-mix(in srgb,var(--maha) 16%,transparent)}
+.maha-mark-bad{background:color-mix(in srgb,var(--maha) 6%,transparent);border-style:dashed}
+/* concession (अभ्युपगमः) superscript on the bhāṣya/ṭīkā — citation श्रु/स्मृ/न्या + तर्क हे॰/निग॰ RETIRED 2026-09-23 (CLAUDE.md #9c) */
+.dm-conc::after{vertical-align:super;font-size:.56em;font-weight:700;color:var(--muted);margin-inline-start:1px;font-family:"Noto Serif Devanagari",serif;content:"अभ्यु॰"}
+.maha-mark[data-note]:hover::after,.maha-mark[data-note]:focus::after{content:attr(data-note);position:absolute;left:0;top:calc(100% + 4px);z-index:30;max-width:min(80vw,340px);white-space:normal;font-size:11.5px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 9px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:26px 22px 90px}h1{font-size:22px;margin:0 0 2px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 18px;font-size:12.5px}
+.legend>summary{list-style:none;cursor:pointer;padding:10px 14px;color:var(--muted);display:flex;align-items:center;gap:8px;font-weight:600}
+.legend>summary::-webkit-details-marker{display:none}
+.legend>summary .tw{margin-left:auto;font-weight:400;font-size:11.5px}
+.legend>summary .tw::before{content:"▸ "}.legend[open]>summary .tw::before{content:"▾ "}
+.topbar{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.topbar .grow{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.legend.vleg .legtxt{padding:2px 14px 13px;line-height:1.55;color:var(--muted)}   /* legend folded by default (Harsha 2026-10-17); box + fold line = reading_shell.js (round 8 stage S) */
+.v{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 16px}
+.rf{font-size:12px;color:var(--muted);letter-spacing:.04em;margin-bottom:6px}
+/* topic band (SAD per-verse viṣaya · AB section · VC two-tier) — its own card ABOVE the verse, tinted --topicbg so a
+   topic reads apart from the prelude (--introbg-style dashed zone), mūla and commentary; role colours = left border (#9c) */
+.secband{margin:22px 0 8px;padding:6px 16px;background:var(--topicbg);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.secband .st{font-weight:600;color:var(--ink)} .secband .srange{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.secband.r-purvapaksha{border-left-color:var(--purva)} .secband.r-siddhanta{border-left-color:var(--sid)} .secband.r-drishtanta{border-left-color:var(--drs)} .secband.r-lakshana{border-left-color:var(--lakshana)} .secband.r-phalita{border-left-color:var(--phalita,var(--import))}
+/* avatārikā (prelude) — dashed pre-zone ABOVE the mūla; bhāṣya content, hidden in मूलम्-only mode.
+   Small-caps ::before label matches the prasthānatrayī pre-zone (CLAUDE.md consistency). */
+.pre-zone{margin:0 0 12px;padding:10px 14px 6px;border-left:3px dashed var(--muted);border-radius:0 10px 10px 0}
+.pre-zone::before{content:"अवतारिका";display:block;font-family:-apple-system,sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.8;margin-bottom:4px}
+/* the ONLY rule is the pre-zone's dashed gray border — strip inner .avat/.gs solid borders (no double line) */
+.pre-zone .avat,.pre-zone .gs{border:0;padding:0;margin:0 0 4px}
+body.view-mula .pre-zone{display:none}
+.moola,.vjoin,.vpada{font-family:"Noto Serif Devanagari","Kohinoor Devanagari","Devanagari MT",serif}
+.moola{font-size:22px;line-height:2.0;color:var(--moola);font-weight:600}
+/* सन्धि layer: the pretty metrical verse (centred pāda-lines) */
+.vjoin{font-size:22px;line-height:1.85;color:var(--moola);font-weight:600;text-align:center}
+.vjoin .jl{margin:1px 0}
+@media(max-width:640px){.vjoin .jl{overflow-wrap:anywhere}}   /* phones: a pāda that is one long samāsa wraps instead of widening the page (2026-10-30) */
+.vjoin .dnd{color:var(--muted);font-weight:400;padding:0 .15em}
+/* पद layer: sandhi-split hover words in matching pāda-lines */
+.vpada{font-size:22px;line-height:2.0;color:var(--moola);font-weight:600}
+.vpada .pl{margin:2px 0}
+.vpada .dnd{color:var(--muted);font-weight:400;padding:0 .15em}
+/* सन्धि MODE (default): ONLY the joined verse — each printed word opens the cards of its पद pieces (sandhi_words.js .jw); पद MODE:
+   ONLY the split words. One clean verse copy per mode (2026-12-06, Harsha). The पद words stay in the page (hidden): cards, jump targets. */
+body.mode-sandhi .vjoin+.vpada{display:none}
+/* पद MODE: hide the joined verse; the split words become primary */
+body.mode-pada .vjoin{display:none}
+.modebar{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:0 0 18px}
+.modebar button{float:none;border:none;border-radius:0;background:var(--card);color:var(--muted);padding:6px 15px;font-size:12.5px;border-right:1px solid var(--line)}
+.modebar button:last-child{border-right:none}
+.modebar button.on{background:var(--morph);color:#fff}
+.en{color:var(--muted);font-size:14px;font-style:italic;margin-top:8px}
+.trans{color:var(--muted);font-size:14px;line-height:1.55;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.w{cursor:help}.w:hover{background:rgba(120,120,120,.15);border-radius:3px}
+.vjoin .jw{cursor:help}.vjoin .jw:hover{background:rgba(120,120,120,.15);border-radius:3px}.vjoin .jw.navhit{animation:navflashw 1.7s ease-out;border-radius:4px}#tip .jwsep,.gtip .jwsep{margin:7px 0 6px;border-top:1px dashed var(--tipline)}
+#tip{position:fixed;z-index:99;max-width:min(340px,92vw);background:var(--ink);color:var(--bg);font-size:13px;line-height:1.5;padding:10px 13px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .1s}
+#tip.pinned{pointer-events:auto;user-select:text;-webkit-user-select:text;cursor:text;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 2px var(--tipacc)}
+#tip .tw{font-family:"Noto Serif Devanagari",serif;font-size:16px;font-weight:700;color:var(--bg)}
+#tip .tm{color:var(--tm);font-style:italic;margin:2px 0 5px}#tip .row{margin:1px 0}#tip .lb{opacity:.6;font-size:11px}
+#tip .peel{margin-top:5px;padding-top:5px;border-top:1px solid var(--tipline);font-family:"Noto Serif Devanagari",serif}
+.w.xq{text-decoration:underline dotted var(--cite,#0e7490);text-underline-offset:3px}   /* the verse quotes an Upaniṣad / the Gītā (bucket 4) — citation colour, #9c */
+#tip .xqrow{color:var(--cite,#0e7490);text-decoration:none;font-weight:600}#tip .xqrow:hover{text-decoration:underline}
+button{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;float:right}
+.chapgrid{display:flex;flex-wrap:wrap;gap:10px}.chapgrid a{display:inline-block;padding:12px 18px;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600;color:var(--morph)}
+/* अनुवादः knob — ALL English translation hidden by default: the mūla clause-gloss line (.trans-layer) AND
+   the bhāṣya gloss sentence translations (.gtr, incl. the edition-unit .moolatr). (Harsha 2026-09-04) */
+body:not(.trans-on) .trans-layer,body:not(.trans-on) .gtr{display:none}
+/* भाष्यम् toggle — मूलम् (default) hides the commentary; मूलम्+भाष्यम् shows it. The 3 ardha stretches
+   swap whole blocks: spine integers (.ardha-int) in मूलम् mode ↔ edition .5 units (.ardha-half) in भाष्यम्. */
+body.view-mula .bhashya-layer{display:none}
+body.view-mula .ardha-half{display:none}
+body.view-both .ardha-int{display:none}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
+.viewbar{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:0 8px 18px 0}
+.viewbar button{float:none;border:none;border-radius:0;background:var(--card);color:var(--muted);padding:6px 15px;font-size:12.5px;border-right:1px solid var(--line);cursor:pointer}
+.viewbar button:last-child{border-right:none}
+.viewbar button.on{background:var(--role);color:#fff}
+.tglbtn{float:none;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);padding:6px 14px;font-size:12.5px;margin:0 0 18px 0;cursor:pointer}
+.tglbtn.on{background:var(--mng);color:#fff;border-color:var(--mng)}
+
+
+/* अन्वयः (prose-order) layer — Devanāgarī, hidden by default, revealed by the अन्वयः knob (AB only for now) */
+.anvaya{font-family:"Noto Serif Devanagari","Kohinoor Devanagari","Devanagari MT",serif;color:var(--moola);opacity:.92;font-size:17px;line-height:1.95;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.anvaya::before{content:"अन्वयः";display:block;font-family:-apple-system,sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.8;margin-bottom:3px}
+.anvaya .sup{color:var(--mng);font-style:italic;opacity:.9}
+.anvaya .dnd{color:var(--muted);font-weight:400;padding:0 .15em}
+body:not(.anvaya-on) .anvaya-layer{display:none}
+.secband .st-en{color:var(--muted);font-size:12.5px;font-weight:400}
+.spk{font-family:"Noto Serif Devanagari",serif;font-size:13px;font-weight:600;color:var(--muted);text-align:left;margin:4px 0 0;letter-spacing:.02em}
+.spk::after{content:" —"}
+body.mode-sandhi .vpada .spk{display:none}</style></head><body class="mode-sandhi view-mula"><div class="wrap">
+<div class="topbar"><a href="index.html" style="color:var(--brand);font-weight:800;font-size:15px;text-decoration:none;font-family:'Noto Serif Devanagari',serif" data-vv-brand data-short="सा·व्या" title="साहित्य-व्याकरणम् — Home" aria-label="साहित्य-व्याकरणम् — Home">साहित्य-व्याकरणम्</a><a href="index.html" style="color:var(--muted);font-size:13px;text-decoration:none">← back</a><div class="grow"><button id="tog">◐ theme</button></div></div>
+<h1>मूकपञ्चशती (Mūka Pañcaśatī)</h1>
+
+<style>#reading-nav{position:sticky;top:0;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 18px;box-shadow:0 2px 10px rgba(0,0,0,.04);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+#reading-nav .rn-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+#reading-nav .rn-tools>*{margin:0 !important}
+#reading-nav .rn-picker{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+#reading-nav .rn-tools+.rn-picker{margin-left:auto}
+#reading-nav .rn-brand{color:var(--brand,#d97706);font-weight:800;font-size:15px;text-decoration:none;font-family:"Noto Serif Devanagari",serif;white-space:nowrap;margin:0 2px 0 0 !important}
+#reading-nav .rn-brand .rn-bs{display:none}
+@media (max-width:640px){#reading-nav .rn-brand .rn-bf{display:none}#reading-nav .rn-brand .rn-bs{display:inline}}
+
+.reading-nav{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end}
+.reading-nav .navlvl{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--muted,#667)}
+.reading-nav select{font:inherit;font-size:14px;color:var(--ink,#111);background:var(--bg,#fff);border:1px solid var(--line,#ccc);border-radius:8px;padding:5px 9px;min-width:64px}
+.v{scroll-margin-top:78px}
+@keyframes navflash{0%{background:rgba(120,120,180,.28)}100%{background:transparent}}
+.v.navhit{animation:navflash 1.6s ease-out}
+.rn-text{font-family:"Noto Serif Devanagari",serif;font-weight:700;font-size:15px;color:var(--moola,var(--ink,#111));white-space:nowrap;align-self:center;margin-right:4px}.rn-text .rn-ta{display:none}@media (max-width:640px){.rn-text .rn-tf{display:none}.rn-text .rn-ta{display:inline}}
+.vv-pager{display:flex;margin:4px 0 18px}.vv-pager-top{justify-content:flex-start}.vv-pager-bot{justify-content:flex-end;margin:18px 0 8px}
+.vv-pg{display:inline-block;font-family:"Noto Serif Devanagari",serif;font-size:15px;font-weight:600;color:var(--moola,var(--ink,#111));background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:10px;padding:7px 14px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.vv-pg:hover,.vv-pg:focus-visible{border-color:var(--moola,#7c5a1e);text-decoration:none}
+@media print{.vv-pager{display:none}}</style>
+<div id="reading-nav"><div class="rn-tools"><div class="modebar" role="radiogroup" aria-label="verse rendering"><button data-mode="sandhi" role="radio">सन्धि · verse</button><button data-mode="pada" role="radio">पद · split</button></div><button class="tglbtn vv-anuvada-ctl" id="transtog" aria-pressed="false" title="अनुवादः दर्शय / गोपय">अनुवादः</button><button class="tglbtn" id="anvtog" aria-pressed="false" title="अन्वयः दर्शय / गोपय">अन्वयः</button></div><div class="rn-picker" id="reading-nav-picker"></div></div>
+<script>'use strict';
+/*
+ * reading-nav.js — THE ONE shared cascading verse-navigator for the whole app.
+ * ============================================================================
+ * A single source of truth (LEVELS + cascade logic + rendering) used by BOTH:
+ *   1. the static svādhyāya reading pages (मनन bhāṣya + पदार्थ mūla) — via nav.js's buildNav,
+ *      which now emits a container + calls ReadingNav.mount(...) at runtime; and
+ *   2. the in-app "read-a-verse" picker (app.js renderReadingPicker).
+ * Fix the chapter/verse scheme HERE and it percolates to every page — no per-surface drift/creep.
+ *
+ * UMD: works as a browser global (window.ReadingNav) AND a Node require() (nav.js / build tooling).
+ *
+ * API
+ *   ReadingNav.LEVELS                       // { slug: [level-label, ...] }  (per-text native divisions)
+ *   ReadingNav.levelsFor(slug, refs)        // -> [labels]; falls back by ref-depth for an unlisted text
+ *   ReadingNav.comps(ref, nlev)             // -> ref split into nlev comps (extra trailing comps folded into last)
+ *   ReadingNav.optionsFor(refs, nlev, L, prefix)  // -> distinct options at level L under `prefix`
+ *   ReadingNav.STYLE                        // the navbar <style> text (injected once per page)
+ *   ReadingNav.mount(container, opts)       // render cascading <select>s + wire cascade & selection
+ *
+ * mount(container, {
+ *   slug,                 // text slug (LEVELS key)
+ *   refs,                 // ORDERED array of every ref in the text, e.g. ["1.1.1","1.1.2", ...]
+ *   curRef,               // optional: pre-select this ref
+ *   mode,                 // 'jump' (reading pages) | 'callback' (picker)
+ *   pageByRef, curFile,   // 'jump' mode only: {ref:file} + this page's file → same-page scroll or cross-page #v-<ref>
+ *   onSelect,             // called with (ref) whenever the selection changes (both modes)
+ * })  ->  { getRef(), setRef(ref), refresh() }
+ */
+(function (root, factory) {
+  const mod = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = mod;   // Node (nav.js, tooling)
+  if (typeof window !== 'undefined') window.ReadingNav = mod;                   // browser global
+})(this, function () {
+
+  // Level labels per text — MUST span the full ref depth (uniform depth per text). Single source; keep this
+  // the only copy. (Was duplicated in nav.js; nav.js now imports it from here.)
+  const LEVELS = {
+    Gita: ['अध्याय', 'श्लोक'], Isha: ['अध्याय', 'मन्त्र'], Kena: ['खण्ड', 'मन्त्र'], Kena_pada: ['खण्ड', 'मन्त्र'], Kena_vakya: ['खण्ड', 'मन्त्र'],
+    Kathaka: ['अध्याय', 'वल्ली', 'मन्त्र'], Prashna: ['प्रश्न', 'मन्त्र'], Mundaka: ['मुण्डक', 'खण्ड', 'मन्त्र'],
+    Mandukya: ['प्रकरण', 'मन्त्र'], Aitareya: ['अध्याय', 'खण्ड', 'मन्त्र'], Chandogya: ['अध्याय', 'खण्ड', 'मन्त्र'],
+    Kaivalya: ['अध्याय', 'मन्त्र'],   // refs 1.N like Isha (the print has no division)
+    Taitiriya: ['वल्ली', 'अनुवाक', 'मन्त्र'], Brha: ['अध्याय', 'ब्राह्मण', 'मन्त्र'], BS: ['अध्याय', 'पाद', 'सूत्र'],
+    VC: ['श्लोक'], PD: ['अध्याय', 'श्लोक'], AB: ['श्लोक'], UPS: ['श्लोक'], SAD: ['श्लोक'], Vicharasagara: ['तरङ्ग', 'आवर्त'],
+  };
+  const FALLBACK = ['भाग', 'उप', 'क्रम', 'मन्त्र'];
+
+  // TEXT NAMES — THE ONE table of what each text is called in the sticky locator (full name on wide screens, a standard scholarly
+  // abbreviation on phones ≤640px) and in the in-text search's result refs («क.उ. १।२।९», vv-insearch.js). Keyed by the LEVELS key
+  // (the slug the page mounts with); `out` = the reading-view file slug (reading-<out>[-N].html) so a consumer that only knows the
+  // file can look it up too (nameFor accepts either). A text not listed shows NO label — never a guessed one. A new text = one line.
+  // (Swamiji 2026-12-06 batch: "use standard conventions".)
+  const TEXT_NAMES = {
+    Isha: { out: 'isha', full: 'ईशावास्योपनिषत्', abbr: 'ई.उ.' },
+    Kena: { out: 'kena', full: 'केनोपनिषत्', abbr: 'के.उ.' },
+    Kathaka: { out: 'kathaka', full: 'कठोपनिषत्', abbr: 'क.उ.' },
+    Prashna: { out: 'prashna', full: 'प्रश्नोपनिषत्', abbr: 'प्र.उ.' },
+    Mundaka: { out: 'mundaka', full: 'मुण्डकोपनिषत्', abbr: 'मु.उ.' },
+    Mandukya: { out: 'mandukya', full: 'माण्डूक्योपनिषत्', abbr: 'मा.उ.' },
+    Taitiriya: { out: 'taitiriya', full: 'तैत्तिरीयोपनिषत्', abbr: 'तै.उ.' },
+    Aitareya: { out: 'aitareya', full: 'ऐतरेयोपनिषत्', abbr: 'ऐ.उ.' },
+    Chandogya: { out: 'chandogya', full: 'छान्दोग्योपनिषत्', abbr: 'छा.उ.' },
+    Brha: { out: 'brha', full: 'बृहदारण्यकोपनिषत्', abbr: 'बृ.उ.' },
+    Shveta: { out: 'shveta', full: 'श्वेताश्वतरोपनिषत्', abbr: 'श्वे.उ.' },
+    Kaivalya: { out: 'kaivalya', full: 'कैवल्योपनिषत्', abbr: 'कै.उ.' },
+    Gita: { out: 'gita', full: 'भगवद्गीता', abbr: 'गी.' },
+    BS: { out: 'bs', full: 'ब्रह्मसूत्राणि', abbr: 'ब्र.सू.' },
+    VC: { out: 'vc', full: 'विवेकचूडामणिः', abbr: 'वि.चू.' },
+    PD: { out: 'pd', full: 'पञ्चदशी', abbr: 'पं.' },
+    AB: { out: 'ab', full: 'आत्मबोधः', abbr: 'आ.बो.' },
+    UPS: { out: 'ups', full: 'उपदेशसारः', abbr: 'उ.सा.' },
+    SAD: { out: 'sad', full: 'सद्दर्शनम्', abbr: 'स.द.' },
+    SVS: { out: 'svs', full: 'सर्ववेदान्तसिद्धान्तसारसङ्ग्रहः', abbr: 'स.वे.सि.सा.सं.' },
+    DDV: { out: 'ddv', full: 'दृग्दृश्यविवेकः', abbr: 'दृ.दृ.वि.' },
+    RG: { out: 'rg', full: 'श्रीरमणगीता', abbr: 'र.गी.' },
+    Vicharasagara: { out: 'vicharasagara', full: 'विचारसागरः', abbr: 'वि.सा.' },
+    PrapanchaMithyatva: { out: 'prapancha-mithyatva', full: 'ब्रह्मसूत्रे प्रपञ्चमिथ्यात्वम्', abbr: 'प्र.मि.' },   // monograph (no locator)
+    VRK: { out: 'vrk-gita-upanishads', full: 'गीता उपनिषदश्च', abbr: 'गी.उ.' },                                      // monograph (no locator)
+    RMD: { out: 'ramodanta', full: 'श्रीरामोदन्तम्', abbr: 'रामो.' },                                                 // sister site
+  };
+  const BY_OUT = {}; for (const k in TEXT_NAMES) BY_OUT[TEXT_NAMES[k].out] = TEXT_NAMES[k];
+  Object.keys(LEVELS).forEach(function (k) { if (/_/.test(k) && TEXT_NAMES[k.split('_')[0]]) TEXT_NAMES[k] = TEXT_NAMES[k.split('_')[0]]; });   // Kena_pada / Kena_vakya
+  function nameFor(key) { return (key != null && (TEXT_NAMES[key] || BY_OUT[key])) || null; }
+  // the locator label (and the name-only label of a page without a locator): full name, abbreviation on phones (LABEL_CSS)
+  function labelHtml(key) {
+    const n = nameFor(key); if (!n) return '';
+    return '<span class="rn-text" data-abbr="' + esc(n.abbr) + '" title="' + esc(n.full) + '"><span class="rn-tf">' + esc(n.full) + '</span><span class="rn-ta">' + esc(n.abbr) + '</span></span>';
+  }
+  // a verse ref in Devanāgarī digits with daṇḍa separators («1.2.9» → «१।२।९»; «3.15 · kārikā» → «३।१५ · kārikā»)
+  function devRef(ref) {
+    return String(ref).replace(/\d+(?:\.\d+)*/, function (m) { return m.replace(/\d/g, function (d) { return '०१२३४५६७८९'[d]; }).replace(/\./g, '।'); });
+  }
+  const LABEL_CSS = '.rn-text{font-family:"Noto Serif Devanagari",serif;font-weight:700;font-size:15px;color:var(--moola,var(--ink,#111));white-space:nowrap;align-self:center;margin-right:4px}'
+    + '.rn-text .rn-ta{display:none}@media (max-width:640px){.rn-text .rn-tf{display:none}.rn-text .rn-ta{display:inline}}';
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function levelsFor(slug, refs) {
+    let lv = LEVELS[slug];
+    if (!lv) { const depth = Math.max(1, ...(refs || []).map(r => String(r).split('.').length)); lv = FALLBACK.slice(Math.max(0, FALLBACK.length - depth)); }
+    return lv;
+  }
+
+  // Split a ref into exactly nlev components; a ref DEEPER than nlev folds its extra trailing comps into the
+  // last level (e.g. brihad "3.9.28.1" under a 3-level scheme → ["3","9","28.1"]). Mirrors nav.js's old comps().
+  function comps(ref, nlev) {
+    let p = String(ref).split('.');
+    if (p.length > nlev) p = p.slice(0, nlev - 1).concat(p.slice(nlev - 1).join('.'));
+    return p;
+  }
+
+  // Distinct options at level L, given the chosen values for levels 0..L-1 (`prefix`), in first-seen order.
+  function optionsFor(refs, nlev, level, prefix) {
+    const out = [], seen = {};
+    for (const r of refs) {
+      const p = comps(r, nlev);
+      if (p.length <= level) continue;
+      let ok = true;
+      for (let i = 0; i < level; i++) if (p[i] !== prefix[i]) { ok = false; break; }
+      if (ok && !seen[p[level]]) { seen[p[level]] = 1; out.push(p[level]); }
+    }
+    return out;
+  }
+
+  // Inner styling, keyed on the `.reading-nav` CLASS that mount() adds to its container — so it applies in
+  // BOTH surfaces regardless of the container's id (reading pages ALSO get the sticky card bar via nav.js's
+  // own #reading-nav rule; the picker gets just this inner row).
+  const STYLE = `
+.reading-nav{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end}
+.reading-nav .navlvl{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--muted,#667)}
+.reading-nav select{font:inherit;font-size:14px;color:var(--ink,#111);background:var(--bg,#fff);border:1px solid var(--line,#ccc);border-radius:8px;padding:5px 9px;min-width:64px}
+.v{scroll-margin-top:78px}
+@keyframes navflash{0%{background:rgba(120,120,180,.28)}100%{background:transparent}}
+.v.navhit{animation:navflash 1.6s ease-out}
+${LABEL_CSS}`;
+
+  // Render cascading <select>s into `container` and wire them. Returns a small controller.
+  function mount(container, opts) {
+    opts = opts || {};
+    const refs = (opts.refs || []).filter(r => r != null).map(String);
+    const slug = opts.slug;
+    const levels = levelsFor(slug, refs);
+    const nlev = levels.length;
+    // the text's name left of the first select (reading pages only — the in-app picker sits under its own text heading)
+    const label = opts.mode === 'jump' && opts.textLabel !== false ? labelHtml(slug) : '';
+    // WRONG-PAGE ANCHOR (2026-12-06, Kaṭha/Muṇḍaka page merge): arriving with #v-<ref> for a verse that lives on ANOTHER page of this
+    // text (an old link to reading-kathaka-2.html#v-1.2.5 from when page 2 was vallī 1.2) → forward there, keeping ?query and #hash.
+    if (opts.mode === 'jump' && opts.pageByRef && opts.curFile != null && typeof location !== 'undefined' && typeof document !== 'undefined') {
+      let h0 = (location.hash || '').replace(/^#v-/, ''); try { h0 = decodeURIComponent(h0); } catch (e) {}
+      const f0 = h0 && /^#v-/.test(location.hash) ? opts.pageByRef[h0] : null;
+      if (f0 && f0 !== opts.curFile && !document.getElementById('v-' + h0) && !document.getElementById('vb-' + h0)) { location.replace(f0 + location.search + location.hash); return { getRef: () => h0, setRef: () => {}, setRefs: () => {}, refresh: () => {} }; }
+    }
+    if (refs.length < 2 && opts.mode !== 'callback') { container.innerHTML = label; if (label) container.classList.add('reading-nav'); return { getRef: () => refs[0] || null, setRef: () => {}, setRefs: () => {}, refresh: () => {} }; }
+
+    container.classList.add('reading-nav');   // so ReadingNav.STYLE applies regardless of the container's id
+    container.innerHTML = label + levels.map((lb, i) => `<label class="navlvl"><span>${esc(lb)}</span><select data-lvl="${i}"></select></label>`).join('');
+    const sels = [].slice.call(container.querySelectorAll('select'));
+
+    function chosen(uptoLevel) { const a = []; for (let i = 0; i <= uptoLevel; i++) a.push(sels[i].value); return a; }
+    function fill(sel, options, val) { sel.innerHTML = options.map(o => `<option${o === val ? ' selected' : ''}>${esc(o)}</option>`).join(''); }
+    // (Re)build levels from `from` downward, each defaulting to its first valid option under the ones above.
+    function rebuild(from) { for (let L = from; L < sels.length; L++) { const o = optionsFor(refs, nlev, L, chosen(L - 1)); fill(sels[L], o, o[0]); } }
+    function currentRef() { return sels.map(s => s.value).join('.'); }
+    function setRef(ref) {
+      const p = comps(ref, nlev);
+      rebuild(0);
+      for (let L = 0; L < sels.length && L < p.length; L++) { const o = optionsFor(refs, nlev, L, p.slice(0, L)); fill(sels[L], o, p[L]); }
+    }
+    // Swap the ref list in place (same level structure) and repopulate the selects — used by VC's भाष्यम् toggle,
+    // where the picker options differ per mode (मूलम् integers ↔ edition units incl .5). Keeps the current
+    // selection if it survives the swap, else the caller's `keep`, else the first ref.
+    function setRefs(newRefs, keep) {
+      const nr = (newRefs || []).filter(r => r != null).map(String);
+      if (nr.length < 1) return;
+      const prev = currentRef();
+      refs.length = 0; Array.prototype.push.apply(refs, nr);   // mutate in place so the scrollspy closure sees it
+      setRef(nr.indexOf(prev) >= 0 ? prev : (keep != null && nr.indexOf(String(keep)) >= 0 ? String(keep) : nr[0]));
+    }
+
+    let spyUntil = 0;   // scrollspy suppression window: quiet the spy while a programmatic jump smooth-scrolls
+    // Pick the VISIBLE anchor for a ref. VC's ardha-region swap renders each affected verse under BOTH a spine
+    // `v-<ref>` (.ardha-int) and an edition-unit `vb-<ref>` (.ardha-half), and hides one via display:none per
+    // mode (मूलम् hides .ardha-half; भाष्यम् hides .ardha-int). Targeting the always-`v-` anchor scrolled to the
+    // hidden copy in भाष्यम् mode (picker "did nothing", gloss looked empty). display:none ⇒ offsetParent null.
+    function anchorFor(ref) {
+      const spine = document.getElementById('v-' + ref), unit = document.getElementById('vb-' + ref);
+      if (spine && spine.offsetParent !== null) return spine;
+      if (unit && unit.offsetParent !== null) return unit;
+      return spine || unit;   // neither visible (or non-VC text: no vb-) → the spine anchor / null
+    }
+    function jump(ref) {
+      if (opts.mode !== 'jump') return;
+      const file = opts.pageByRef ? opts.pageByRef[ref] : null;
+      if (file == null) return;
+      if (opts.curFile != null && file === opts.curFile) {
+        spyUntil = (typeof Date !== 'undefined' ? Date.now() : 0) + 700;   // don't flicker the picker through intermediate verses
+        const el = anchorFor(ref);
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.remove('navhit'); void el.offsetWidth; el.classList.add('navhit'); }
+      } else location.href = file + '#v-' + ref;
+    }
+    function onChange() { const ref = currentRef(); if (typeof opts.onSelect === 'function') opts.onSelect(ref); jump(ref); }
+    sels.forEach((s, L) => s.addEventListener('change', function () { rebuild(L + 1); onChange(); }));
+
+    // initial selection: explicit curRef → #v-<ref> hash → (jump mode) first ref ON THIS PAGE → first ref
+    // overall. The "first on this page" step matters for split texts (chandogya/brihad/gita spread across
+    // files): landing on page N with no hash must show page N's first verse, not the global first (nav.js parity).
+    let init = opts.curRef, fromHash = false;
+    if (!init && typeof location !== 'undefined') { const h = (location.hash || '').replace(/^#v-/, ''); if (h && refs.indexOf(h) >= 0) { init = h; fromHash = true; } }
+    if (!init && opts.mode === 'jump' && opts.pageByRef && opts.curFile != null) init = refs.find(r => opts.pageByRef[r] === opts.curFile) || null;
+    setRef(init || refs[0]);
+    // arriving via #v-<ref>: mirror nav.js's flash cue on the target verse.
+    if (fromHash && opts.mode === 'jump' && typeof document !== 'undefined') { const el = anchorFor(init); if (el) el.classList.add('navhit'); }
+
+    // scrollspy (jump mode only): keep the picker in sync with the verse at the top of the viewport as the
+    // reader scrolls. setRef only repaints the selects (no jump / no onSelect), so there is NO scroll↔jump
+    // feedback loop. The read-a-verse picker (mode 'callback') is untouched.
+    if (opts.mode === 'jump' && typeof document !== 'undefined' && typeof addEventListener !== 'undefined') {
+      // the "you are here" line = bottom of the nearest sticky/fixed ancestor of the nav (else top of viewport)
+      const stickyBottom = function () {
+        let e = container, best = 0;
+        while (e && e !== document.body && e.nodeType === 1) {
+          const cs = getComputedStyle(e);
+          if (cs.position === 'sticky' || cs.position === 'fixed') { const b = e.getBoundingClientRect().bottom; if (b > best) best = b; }
+          e = e.parentElement;
+        }
+        return best;
+      };
+      const spy = function () {
+        if (Date.now() < spyUntil) return;
+        const y = stickyBottom() + 8; let pick = null;
+        for (let i = 0; i < refs.length; i++) {
+          const el = anchorFor(refs[i]);
+          if (!el) continue;                                   // ref not on THIS page (split texts) → skip
+          if (el.getBoundingClientRect().top <= y) pick = refs[i];
+          else if (pick !== null) break;                       // first on-page verse below the line → done (verses are in order)
+        }
+        if (pick && pick !== currentRef()) setRef(pick);
+      };
+      let ticking = false;
+      addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; spy(); }); } }, { passive: true });
+    }
+
+    return { getRef: currentRef, setRef, setRefs, refresh: () => setRef(currentRef()) };
+  }
+
+  return { LEVELS, FALLBACK, TEXT_NAMES, nameFor, labelHtml, devRef, LABEL_CSS, levelsFor, comps, optionsFor, esc, STYLE, mount };
+});
+
+;(function(){if(window.ReadingNav)Object.assign(window.ReadingNav.LEVELS,{"MPS":["शतक","श्लोक"]});var el=document.getElementById('reading-nav-picker');if(el&&window.ReadingNav)window.__readingNav=window.ReadingNav.mount(el, {"slug":"MPS","refs":["1.1","1.2","1.3","1.4","1.5","1.6","1.7","1.8","1.9","1.10","1.11","1.12","1.13","1.14","1.15","1.16","1.17","1.18","1.19","1.20","1.21","1.22","1.23","1.24","1.25","1.26","1.27","1.28","1.29","1.30","1.31","1.32","1.33","1.34","1.35","1.36","1.37","1.38","1.39","1.40","1.41","1.42","1.43","1.44","1.45","1.46","1.47","1.48","1.49","1.50","1.51","1.52","1.53","1.54","1.55","1.56","1.57","1.58","1.59","1.60","1.61","1.62","1.63","1.64","1.65","1.66","1.67","1.68","1.69","1.70","1.71","1.72","1.73","1.74","1.75","1.76","1.77","1.78","1.79","1.80","1.81","1.82","1.83","1.84","1.85","1.86","1.87","1.88","1.89","1.90","1.91","1.92","1.93","1.94","1.95","1.96","1.97","1.98","1.99","1.100","1.101","2.1","2.2","2.3","2.4","2.5","2.6","2.7","2.8","2.9","2.10","2.11","2.12","2.13","2.14","2.15","2.16","2.17","2.18","2.19","2.20","2.21","2.22","2.23","2.24","2.25","2.26","2.27","2.28","2.29","2.30","2.31","2.32","2.33","2.34","2.35","2.36","2.37","2.38","2.39","2.40","2.41","2.42","2.43","2.44","2.45","2.46","2.47","2.48","2.49","2.50","2.51","2.52","2.53","2.54","2.55","2.56","2.57","2.58","2.59","2.60","2.61","2.62","2.63","2.64","2.65","2.66","2.67","2.68","2.69","2.70","2.71","2.72","2.73","2.74","2.75","2.76","2.77","2.78","2.79","2.80","2.81","2.82","2.83","2.84","2.85","2.86","2.87","2.88","2.89","2.90","2.91","2.92","2.93","2.94","2.95","2.96","2.97","2.98","2.99","2.100","2.101","2.102","2.103","3.1","3.2","3.3","3.4","3.5","3.6","3.7","3.8","3.9","3.10","3.11","3.12","3.13","3.14","3.15","3.16","3.17","3.18","3.19","3.20","3.21","3.22","3.23","3.24","3.25","3.26","3.27","3.28","3.29","3.30","3.31","3.32","3.33","3.34","3.35","3.36","3.37","3.38","3.39","3.40","3.41","3.42","3.43","3.44","3.45","3.46","3.47","3.48","3.49","3.50","3.51","3.52","3.53","3.54","3.55","3.56","3.57","3.58","3.59","3.60","3.61","3.62","3.63","3.64","3.65","3.66","3.67","3.68","3.69","3.70","3.71","3.72","3.73","3.74","3.75","3.76","3.77","3.78","3.79","3.80","3.81","3.82","3.83","3.84","3.85","3.86","3.87","3.88","3.89","3.90","3.91","3.92","3.93","3.94","3.95","3.96","3.97","3.98","3.99","3.100","3.101","3.102","4.1","4.2","4.3","4.4","4.5","4.6","4.7","4.8","4.9","4.10","4.11","4.12","4.13","4.14","4.15","4.16","4.17","4.18","4.19","4.20","4.21","4.22","4.23","4.24","4.25","4.26","4.27","4.28","4.29","4.30","4.31","4.32","4.33","4.34","4.35","4.36","4.37","4.38","4.39","4.40","4.41","4.42","4.43","4.44","4.45","4.46","4.47","4.48","4.49","4.50","4.51","4.52","4.53","4.54","4.55","4.56","4.57","4.58","4.59","4.60","4.61","4.62","4.63","4.64","4.65","4.66","4.67","4.68","4.69","4.70","4.71","4.72","4.73","4.74","4.75","4.76","4.77","4.78","4.79","4.80","4.81","4.82","4.83","4.84","4.85","4.86","4.87","4.88","4.89","4.90","4.91","4.92","4.93","4.94","4.95","4.96","4.97","4.98","4.99","4.100","4.101","5.1","5.2","5.3","5.4","5.5","5.6","5.7","5.8","5.9","5.10","5.11","5.12","5.13","5.14","5.15","5.16","5.17","5.18","5.19","5.20","5.21","5.22","5.23","5.24","5.25","5.26","5.27","5.28","5.29","5.30","5.31","5.32","5.33","5.34","5.35","5.36","5.37","5.38","5.39","5.40","5.41","5.42","5.43","5.44","5.45","5.46","5.47","5.48","5.49","5.50","5.51","5.52","5.53","5.54","5.55","5.56","5.57","5.58","5.59","5.60","5.61","5.62","5.63","5.64","5.65","5.66","5.67","5.68","5.69","5.70","5.71","5.72","5.73","5.74","5.75","5.76","5.77","5.78","5.79","5.80","5.81","5.82","5.83","5.84","5.85","5.86","5.87","5.88","5.89","5.90","5.91","5.92","5.93","5.94","5.95","5.96","5.97","5.98","5.99","5.100","5.101"],"pageByRef":{"1.1":"reading-mooka-1.html","1.2":"reading-mooka-1.html","1.3":"reading-mooka-1.html","1.4":"reading-mooka-1.html","1.5":"reading-mooka-1.html","1.6":"reading-mooka-1.html","1.7":"reading-mooka-1.html","1.8":"reading-mooka-1.html","1.9":"reading-mooka-1.html","1.10":"reading-mooka-1.html","1.11":"reading-mooka-1.html","1.12":"reading-mooka-1.html","1.13":"reading-mooka-1.html","1.14":"reading-mooka-1.html","1.15":"reading-mooka-1.html","1.16":"reading-mooka-1.html","1.17":"reading-mooka-1.html","1.18":"reading-mooka-1.html","1.19":"reading-mooka-1.html","1.20":"reading-mooka-1.html","1.21":"reading-mooka-1.html","1.22":"reading-mooka-1.html","1.23":"reading-mooka-1.html","1.24":"reading-mooka-1.html","1.25":"reading-mooka-1.html","1.26":"reading-mooka-1.html","1.27":"reading-mooka-1.html","1.28":"reading-mooka-1.html","1.29":"reading-mooka-1.html","1.30":"reading-mooka-1.html","1.31":"reading-mooka-1.html","1.32":"reading-mooka-1.html","1.33":"reading-mooka-1.html","1.34":"reading-mooka-1.html","1.35":"reading-mooka-1.html","1.36":"reading-mooka-1.html","1.37":"reading-mooka-1.html","1.38":"reading-mooka-1.html","1.39":"reading-mooka-1.html","1.40":"reading-mooka-1.html","1.41":"reading-mooka-1.html","1.42":"reading-mooka-1.html","1.43":"reading-mooka-1.html","1.44":"reading-mooka-1.html","1.45":"reading-mooka-1.html","1.46":"reading-mooka-1.html","1.47":"reading-mooka-1.html","1.48":"reading-mooka-1.html","1.49":"reading-mooka-1.html","1.50":"reading-mooka-1.html","1.51":"reading-mooka-1.html","1.52":"reading-mooka-1.html","1.53":"reading-mooka-1.html","1.54":"reading-mooka-1.html","1.55":"reading-mooka-1.html","1.56":"reading-mooka-1.html","1.57":"reading-mooka-1.html","1.58":"reading-mooka-1.html","1.59":"reading-mooka-1.html","1.60":"reading-mooka-1.html","1.61":"reading-mooka-1.html","1.62":"reading-mooka-1.html","1.63":"reading-mooka-1.html","1.64":"reading-mooka-1.html","1.65":"reading-mooka-1.html","1.66":"reading-mooka-1.html","1.67":"reading-mooka-1.html","1.68":"reading-mooka-1.html","1.69":"reading-mooka-1.html","1.70":"reading-mooka-1.html","1.71":"reading-mooka-1.html","1.72":"reading-mooka-1.html","1.73":"reading-mooka-1.html","1.74":"reading-mooka-1.html","1.75":"reading-mooka-1.html","1.76":"reading-mooka-1.html","1.77":"reading-mooka-1.html","1.78":"reading-mooka-1.html","1.79":"reading-mooka-1.html","1.80":"reading-mooka-1.html","1.81":"reading-mooka-1.html","1.82":"reading-mooka-1.html","1.83":"reading-mooka-1.html","1.84":"reading-mooka-1.html","1.85":"reading-mooka-1.html","1.86":"reading-mooka-1.html","1.87":"reading-mooka-1.html","1.88":"reading-mooka-1.html","1.89":"reading-mooka-1.html","1.90":"reading-mooka-1.html","1.91":"reading-mooka-1.html","1.92":"reading-mooka-1.html","1.93":"reading-mooka-1.html","1.94":"reading-mooka-1.html","1.95":"reading-mooka-1.html","1.96":"reading-mooka-1.html","1.97":"reading-mooka-1.html","1.98":"reading-mooka-1.html","1.99":"reading-mooka-1.html","1.100":"reading-mooka-1.html","1.101":"reading-mooka-1.html","2.1":"reading-mooka-2.html","2.2":"reading-mooka-2.html","2.3":"reading-mooka-2.html","2.4":"reading-mooka-2.html","2.5":"reading-mooka-2.html","2.6":"reading-mooka-2.html","2.7":"reading-mooka-2.html","2.8":"reading-mooka-2.html","2.9":"reading-mooka-2.html","2.10":"reading-mooka-2.html","2.11":"reading-mooka-2.html","2.12":"reading-mooka-2.html","2.13":"reading-mooka-2.html","2.14":"reading-mooka-2.html","2.15":"reading-mooka-2.html","2.16":"reading-mooka-2.html","2.17":"reading-mooka-2.html","2.18":"reading-mooka-2.html","2.19":"reading-mooka-2.html","2.20":"reading-mooka-2.html","2.21":"reading-mooka-2.html","2.22":"reading-mooka-2.html","2.23":"reading-mooka-2.html","2.24":"reading-mooka-2.html","2.25":"reading-mooka-2.html","2.26":"reading-mooka-2.html","2.27":"reading-mooka-2.html","2.28":"reading-mooka-2.html","2.29":"reading-mooka-2.html","2.30":"reading-mooka-2.html","2.31":"reading-mooka-2.html","2.32":"reading-mooka-2.html","2.33":"reading-mooka-2.html","2.34":"reading-mooka-2.html","2.35":"reading-mooka-2.html","2.36":"reading-mooka-2.html","2.37":"reading-mooka-2.html","2.38":"reading-mooka-2.html","2.39":"reading-mooka-2.html","2.40":"reading-mooka-2.html","2.41":"reading-mooka-2.html","2.42":"reading-mooka-2.html","2.43":"reading-mooka-2.html","2.44":"reading-mooka-2.html","2.45":"reading-mooka-2.html","2.46":"reading-mooka-2.html","2.47":"reading-mooka-2.html","2.48":"reading-mooka-2.html","2.49":"reading-mooka-2.html","2.50":"reading-mooka-2.html","2.51":"reading-mooka-2.html","2.52":"reading-mooka-2.html","2.53":"reading-mooka-2.html","2.54":"reading-mooka-2.html","2.55":"reading-mooka-2.html","2.56":"reading-mooka-2.html","2.57":"reading-mooka-2.html","2.58":"reading-mooka-2.html","2.59":"reading-mooka-2.html","2.60":"reading-mooka-2.html","2.61":"reading-mooka-2.html","2.62":"reading-mooka-2.html","2.63":"reading-mooka-2.html","2.64":"reading-mooka-2.html","2.65":"reading-mooka-2.html","2.66":"reading-mooka-2.html","2.67":"reading-mooka-2.html","2.68":"reading-mooka-2.html","2.69":"reading-mooka-2.html","2.70":"reading-mooka-2.html","2.71":"reading-mooka-2.html","2.72":"reading-mooka-2.html","2.73":"reading-mooka-2.html","2.74":"reading-mooka-2.html","2.75":"reading-mooka-2.html","2.76":"reading-mooka-2.html","2.77":"reading-mooka-2.html","2.78":"reading-mooka-2.html","2.79":"reading-mooka-2.html","2.80":"reading-mooka-2.html","2.81":"reading-mooka-2.html","2.82":"reading-mooka-2.html","2.83":"reading-mooka-2.html","2.84":"reading-mooka-2.html","2.85":"reading-mooka-2.html","2.86":"reading-mooka-2.html","2.87":"reading-mooka-2.html","2.88":"reading-mooka-2.html","2.89":"reading-mooka-2.html","2.90":"reading-mooka-2.html","2.91":"reading-mooka-2.html","2.92":"reading-mooka-2.html","2.93":"reading-mooka-2.html","2.94":"reading-mooka-2.html","2.95":"reading-mooka-2.html","2.96":"reading-mooka-2.html","2.97":"reading-mooka-2.html","2.98":"reading-mooka-2.html","2.99":"reading-mooka-2.html","2.100":"reading-mooka-2.html","2.101":"reading-mooka-2.html","2.102":"reading-mooka-2.html","2.103":"reading-mooka-2.html","3.1":"reading-mooka-3.html","3.2":"reading-mooka-3.html","3.3":"reading-mooka-3.html","3.4":"reading-mooka-3.html","3.5":"reading-mooka-3.html","3.6":"reading-mooka-3.html","3.7":"reading-mooka-3.html","3.8":"reading-mooka-3.html","3.9":"reading-mooka-3.html","3.10":"reading-mooka-3.html","3.11":"reading-mooka-3.html","3.12":"reading-mooka-3.html","3.13":"reading-mooka-3.html","3.14":"reading-mooka-3.html","3.15":"reading-mooka-3.html","3.16":"reading-mooka-3.html","3.17":"reading-mooka-3.html","3.18":"reading-mooka-3.html","3.19":"reading-mooka-3.html","3.20":"reading-mooka-3.html","3.21":"reading-mooka-3.html","3.22":"reading-mooka-3.html","3.23":"reading-mooka-3.html","3.24":"reading-mooka-3.html","3.25":"reading-mooka-3.html","3.26":"reading-mooka-3.html","3.27":"reading-mooka-3.html","3.28":"reading-mooka-3.html","3.29":"reading-mooka-3.html","3.30":"reading-mooka-3.html","3.31":"reading-mooka-3.html","3.32":"reading-mooka-3.html","3.33":"reading-mooka-3.html","3.34":"reading-mooka-3.html","3.35":"reading-mooka-3.html","3.36":"reading-mooka-3.html","3.37":"reading-mooka-3.html","3.38":"reading-mooka-3.html","3.39":"reading-mooka-3.html","3.40":"reading-mooka-3.html","3.41":"reading-mooka-3.html","3.42":"reading-mooka-3.html","3.43":"reading-mooka-3.html","3.44":"reading-mooka-3.html","3.45":"reading-mooka-3.html","3.46":"reading-mooka-3.html","3.47":"reading-mooka-3.html","3.48":"reading-mooka-3.html","3.49":"reading-mooka-3.html","3.50":"reading-mooka-3.html","3.51":"reading-mooka-3.html","3.52":"reading-mooka-3.html","3.53":"reading-mooka-3.html","3.54":"reading-mooka-3.html","3.55":"reading-mooka-3.html","3.56":"reading-mooka-3.html","3.57":"reading-mooka-3.html","3.58":"reading-mooka-3.html","3.59":"reading-mooka-3.html","3.60":"reading-mooka-3.html","3.61":"reading-mooka-3.html","3.62":"reading-mooka-3.html","3.63":"reading-mooka-3.html","3.64":"reading-mooka-3.html","3.65":"reading-mooka-3.html","3.66":"reading-mooka-3.html","3.67":"reading-mooka-3.html","3.68":"reading-mooka-3.html","3.69":"reading-mooka-3.html","3.70":"reading-mooka-3.html","3.71":"reading-mooka-3.html","3.72":"reading-mooka-3.html","3.73":"reading-mooka-3.html","3.74":"reading-mooka-3.html","3.75":"reading-mooka-3.html","3.76":"reading-mooka-3.html","3.77":"reading-mooka-3.html","3.78":"reading-mooka-3.html","3.79":"reading-mooka-3.html","3.80":"reading-mooka-3.html","3.81":"reading-mooka-3.html","3.82":"reading-mooka-3.html","3.83":"reading-mooka-3.html","3.84":"reading-mooka-3.html","3.85":"reading-mooka-3.html","3.86":"reading-mooka-3.html","3.87":"reading-mooka-3.html","3.88":"reading-mooka-3.html","3.89":"reading-mooka-3.html","3.90":"reading-mooka-3.html","3.91":"reading-mooka-3.html","3.92":"reading-mooka-3.html","3.93":"reading-mooka-3.html","3.94":"reading-mooka-3.html","3.95":"reading-mooka-3.html","3.96":"reading-mooka-3.html","3.97":"reading-mooka-3.html","3.98":"reading-mooka-3.html","3.99":"reading-mooka-3.html","3.100":"reading-mooka-3.html","3.101":"reading-mooka-3.html","3.102":"reading-mooka-3.html","4.1":"reading-mooka-4.html","4.2":"reading-mooka-4.html","4.3":"reading-mooka-4.html","4.4":"reading-mooka-4.html","4.5":"reading-mooka-4.html","4.6":"reading-mooka-4.html","4.7":"reading-mooka-4.html","4.8":"reading-mooka-4.html","4.9":"reading-mooka-4.html","4.10":"reading-mooka-4.html","4.11":"reading-mooka-4.html","4.12":"reading-mooka-4.html","4.13":"reading-mooka-4.html","4.14":"reading-mooka-4.html","4.15":"reading-mooka-4.html","4.16":"reading-mooka-4.html","4.17":"reading-mooka-4.html","4.18":"reading-mooka-4.html","4.19":"reading-mooka-4.html","4.20":"reading-mooka-4.html","4.21":"reading-mooka-4.html","4.22":"reading-mooka-4.html","4.23":"reading-mooka-4.html","4.24":"reading-mooka-4.html","4.25":"reading-mooka-4.html","4.26":"reading-mooka-4.html","4.27":"reading-mooka-4.html","4.28":"reading-mooka-4.html","4.29":"reading-mooka-4.html","4.30":"reading-mooka-4.html","4.31":"reading-mooka-4.html","4.32":"reading-mooka-4.html","4.33":"reading-mooka-4.html","4.34":"reading-mooka-4.html","4.35":"reading-mooka-4.html","4.36":"reading-mooka-4.html","4.37":"reading-mooka-4.html","4.38":"reading-mooka-4.html","4.39":"reading-mooka-4.html","4.40":"reading-mooka-4.html","4.41":"reading-mooka-4.html","4.42":"reading-mooka-4.html","4.43":"reading-mooka-4.html","4.44":"reading-mooka-4.html","4.45":"reading-mooka-4.html","4.46":"reading-mooka-4.html","4.47":"reading-mooka-4.html","4.48":"reading-mooka-4.html","4.49":"reading-mooka-4.html","4.50":"reading-mooka-4.html","4.51":"reading-mooka-4.html","4.52":"reading-mooka-4.html","4.53":"reading-mooka-4.html","4.54":"reading-mooka-4.html","4.55":"reading-mooka-4.html","4.56":"reading-mooka-4.html","4.57":"reading-mooka-4.html","4.58":"reading-mooka-4.html","4.59":"reading-mooka-4.html","4.60":"reading-mooka-4.html","4.61":"reading-mooka-4.html","4.62":"reading-mooka-4.html","4.63":"reading-mooka-4.html","4.64":"reading-mooka-4.html","4.65":"reading-mooka-4.html","4.66":"reading-mooka-4.html","4.67":"reading-mooka-4.html","4.68":"reading-mooka-4.html","4.69":"reading-mooka-4.html","4.70":"reading-mooka-4.html","4.71":"reading-mooka-4.html","4.72":"reading-mooka-4.html","4.73":"reading-mooka-4.html","4.74":"reading-mooka-4.html","4.75":"reading-mooka-4.html","4.76":"reading-mooka-4.html","4.77":"reading-mooka-4.html","4.78":"reading-mooka-4.html","4.79":"reading-mooka-4.html","4.80":"reading-mooka-4.html","4.81":"reading-mooka-4.html","4.82":"reading-mooka-4.html","4.83":"reading-mooka-4.html","4.84":"reading-mooka-4.html","4.85":"reading-mooka-4.html","4.86":"reading-mooka-4.html","4.87":"reading-mooka-4.html","4.88":"reading-mooka-4.html","4.89":"reading-mooka-4.html","4.90":"reading-mooka-4.html","4.91":"reading-mooka-4.html","4.92":"reading-mooka-4.html","4.93":"reading-mooka-4.html","4.94":"reading-mooka-4.html","4.95":"reading-mooka-4.html","4.96":"reading-mooka-4.html","4.97":"reading-mooka-4.html","4.98":"reading-mooka-4.html","4.99":"reading-mooka-4.html","4.100":"reading-mooka-4.html","4.101":"reading-mooka-4.html","5.1":"reading-mooka-5.html","5.2":"reading-mooka-5.html","5.3":"reading-mooka-5.html","5.4":"reading-mooka-5.html","5.5":"reading-mooka-5.html","5.6":"reading-mooka-5.html","5.7":"reading-mooka-5.html","5.8":"reading-mooka-5.html","5.9":"reading-mooka-5.html","5.10":"reading-mooka-5.html","5.11":"reading-mooka-5.html","5.12":"reading-mooka-5.html","5.13":"reading-mooka-5.html","5.14":"reading-mooka-5.html","5.15":"reading-mooka-5.html","5.16":"reading-mooka-5.html","5.17":"reading-mooka-5.html","5.18":"reading-mooka-5.html","5.19":"reading-mooka-5.html","5.20":"reading-mooka-5.html","5.21":"reading-mooka-5.html","5.22":"reading-mooka-5.html","5.23":"reading-mooka-5.html","5.24":"reading-mooka-5.html","5.25":"reading-mooka-5.html","5.26":"reading-mooka-5.html","5.27":"reading-mooka-5.html","5.28":"reading-mooka-5.html","5.29":"reading-mooka-5.html","5.30":"reading-mooka-5.html","5.31":"reading-mooka-5.html","5.32":"reading-mooka-5.html","5.33":"reading-mooka-5.html","5.34":"reading-mooka-5.html","5.35":"reading-mooka-5.html","5.36":"reading-mooka-5.html","5.37":"reading-mooka-5.html","5.38":"reading-mooka-5.html","5.39":"reading-mooka-5.html","5.40":"reading-mooka-5.html","5.41":"reading-mooka-5.html","5.42":"reading-mooka-5.html","5.43":"reading-mooka-5.html","5.44":"reading-mooka-5.html","5.45":"reading-mooka-5.html","5.46":"reading-mooka-5.html","5.47":"reading-mooka-5.html","5.48":"reading-mooka-5.html","5.49":"reading-mooka-5.html","5.50":"reading-mooka-5.html","5.51":"reading-mooka-5.html","5.52":"reading-mooka-5.html","5.53":"reading-mooka-5.html","5.54":"reading-mooka-5.html","5.55":"reading-mooka-5.html","5.56":"reading-mooka-5.html","5.57":"reading-mooka-5.html","5.58":"reading-mooka-5.html","5.59":"reading-mooka-5.html","5.60":"reading-mooka-5.html","5.61":"reading-mooka-5.html","5.62":"reading-mooka-5.html","5.63":"reading-mooka-5.html","5.64":"reading-mooka-5.html","5.65":"reading-mooka-5.html","5.66":"reading-mooka-5.html","5.67":"reading-mooka-5.html","5.68":"reading-mooka-5.html","5.69":"reading-mooka-5.html","5.70":"reading-mooka-5.html","5.71":"reading-mooka-5.html","5.72":"reading-mooka-5.html","5.73":"reading-mooka-5.html","5.74":"reading-mooka-5.html","5.75":"reading-mooka-5.html","5.76":"reading-mooka-5.html","5.77":"reading-mooka-5.html","5.78":"reading-mooka-5.html","5.79":"reading-mooka-5.html","5.80":"reading-mooka-5.html","5.81":"reading-mooka-5.html","5.82":"reading-mooka-5.html","5.83":"reading-mooka-5.html","5.84":"reading-mooka-5.html","5.85":"reading-mooka-5.html","5.86":"reading-mooka-5.html","5.87":"reading-mooka-5.html","5.88":"reading-mooka-5.html","5.89":"reading-mooka-5.html","5.90":"reading-mooka-5.html","5.91":"reading-mooka-5.html","5.92":"reading-mooka-5.html","5.93":"reading-mooka-5.html","5.94":"reading-mooka-5.html","5.95":"reading-mooka-5.html","5.96":"reading-mooka-5.html","5.97":"reading-mooka-5.html","5.98":"reading-mooka-5.html","5.99":"reading-mooka-5.html","5.100":"reading-mooka-5.html","5.101":"reading-mooka-5.html"},"curFile":"reading-mooka.html","mode":"jump"});})();(function(){var bar=document.getElementById('reading-nav');if(!bar)return;var b=document.querySelector('a[data-vv-brand]')||document.querySelector('a[href="index.html"][title*="Home"]');if(!b||bar.contains(b)||b.closest('[data-vv-brand-pinned]'))return;var full=(b.textContent||'').trim(),SH={'अध्ययन-सहकारी':'अध्य·सहकारी','साहित्य-व्याकरणम्':'सा·व्या','वैदान्तिक-व्याकरणम्':'वै·व्या'};var sh=b.getAttribute('data-short')||SH[full]||full;b.removeAttribute('style');b.className='rn-brand';b.innerHTML='<span class="rn-bf"></span><span class="rn-bs"></span>';b.firstChild.textContent=full;b.lastChild.textContent=sh;bar.insertBefore(b,bar.firstChild);})();</script><script src="vv-store.js"></script><script src="vv-reader.js"></script><details class="legend vleg"><summary>॥ सङ्केत-सूची · legend <span class="tw">toggle to fold / unfold</span></summary><div class="legtxt">Hover on any word for its <span style="color:var(--mng)">meaning</span> and grammar (व्याकरणम् — stem or root, case·number·gender, and the samāsa type). The word analysis, the अन्वयः and the English translation (अनुवादः) are generated (Gemini) and then reviewed verse by verse; they are not hand-curated, and there is no kāraka analysis. The text is the Kāñcī Kāmakoṭi-pīṭha edition; at a line end the sandhi is relaxed, except where a compound runs on into the next line (shown with a hyphen).</div></details><div class="chapgrid"><a href="reading-mooka-1.html">आर्याशतकम्</a><a href="reading-mooka-2.html">पादारविन्दशतकम्</a><a href="reading-mooka-3.html">स्तुतिशतकम्</a><a href="reading-mooka-4.html">कटाक्षशतकम्</a><a href="reading-mooka-5.html">मन्दस्मितशतकम्</a></div></div><div id="tip"></div><script src="vv-card.js"></script><script>const G={};const tip=document.getElementById('tip');
+(function(){var K='vvMetMode';function set(m){document.body.classList.remove('mode-sandhi','mode-pada');document.body.classList.add('mode-'+m);document.querySelectorAll('.modebar button').forEach(function(b){b.classList.toggle('on',b.dataset.mode===m);});try{localStorage.setItem(K,m);}catch(e){}}
+document.querySelectorAll('.modebar button').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.mode);});});
+var init='sandhi';try{init=localStorage.getItem(K)||'sandhi';}catch(e){}set(init);})();
+(function(){var K='vvTransMode';var btn=document.getElementById('transtog');if(!btn)return;function set(on){document.body.classList.toggle('trans-on',on);btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem(K,on?'1':'0');}catch(e){}}btn.addEventListener('click',function(){set(!document.body.classList.contains('trans-on'));});var it=false;try{it=localStorage.getItem(K)==='1';}catch(e){}set(it);})();(function(){var K='vvAnvMode';var btn=document.getElementById('anvtog');if(!btn)return;function set(on){document.body.classList.toggle('anvaya-on',on);btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem(K,on?'1':'0');}catch(e){}}btn.addEventListener('click',function(){set(!document.body.classList.contains('anvaya-on'));});var it=false;try{it=localStorage.getItem(K)==='1';}catch(e){}set(it);})();
+function html(d){return VVCard.text(d,{kv:''});}   // the ONE card shell (app/vv-card.js, #9b): plain-text values (escaped there); ⚑ note row wherever the data has one (round 8 stage S)
+// anchor the tip to the tapped word: centred below it, flipped above when near the viewport bottom,
+// clamped to the screen width — so it never lands off-screen / needs scrolling (esp. mobile, right column).
+function place(el){const r=el.getBoundingClientRect();const tw=tip.offsetWidth||300,th=tip.offsetHeight||80,m=8;
+  let left=r.left+r.width/2-tw/2;left=Math.max(m,Math.min(left,innerWidth-tw-m));
+  let top=r.bottom+8;if(top+th>innerHeight-m)top=Math.max(m,r.top-th-8);
+  tip.style.left=left+'px';tip.style.top=top+'px';}
+// a printed word of the सन्धि line (.vjoin .jw, sandhi_words.js) → the cards of its पद pieces in order, in the ONE card (#9b). Each piece
+// keeps its own "→ टीका" row: its jump list is remembered per piece (.jwpc) and restored when one of its rows is clicked.
+function pieceCard(w,i){const d=G[w.dataset.k];if(!d)return '';window.__vcJumpList=null;window.__vcJumpTo=null;window.__vcJumpIdx=0;
+  const j=window.__vcMulaJump?window.__vcMulaJump(w):'';JWL[i]={L:window.__vcJumpList,to:window.__vcJumpTo,idx:0};return '<div class="jwpc" data-i="'+i+'">'+html(d)+j+'</div>';}
+let JWL=[];
+function show(t){let h;if(t.classList.contains('jw')){JWL=[];h=VVCard.stack(VVCard.pieces(t).map(pieceCard));}else{const d=G[t.dataset.k];if(!d)return;h=html(d)+(window.__vcMulaJump?window.__vcMulaJump(t):'');}
+  if(!h)return;tip.innerHTML=h;tip.style.opacity=1;if(pinned)tip.classList.add('pinned');place(t);}
+const touch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
+// PIN: click a word to pin the tooltip (selectable/copyable); hover stays preview-only. Additive & sync-safe
+// (no preventDefault/stopImmediatePropagation → sync.js onWordTap + Esc/click-empty clears still fire).
+let pinned=false;
+function hideTip(force){if(pinned&&!force)return;pinned=false;tip.style.opacity=0;tip.classList.remove('pinned');}
+document.addEventListener('mouseover',e=>{if(touch||pinned)return;const t=e.target.closest('.w,.jw');if(t)show(t);});
+document.addEventListener('mouseout',e=>{if(touch||pinned)return;if(e.target.closest('.w,.jw'))tip.style.opacity=0;});
+document.addEventListener('click',e=>{if(tip.contains(e.target))return;const t=e.target.closest('.w,.jw');if(t){pinned=true;show(t);tip.classList.add('pinned');return;}hideTip(true);});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Esc')hideTip(true);});
+tip.addEventListener('click',e=>{
+  const pc=e.target.closest('.jwpc'),pj=pc&&JWL[+pc.dataset.i];if(pj){window.__vcJumpList=pj.L;window.__vcJumpTo=pj.to;window.__vcJumpIdx=pj.idx;}   // a stacked piece's own jump list
+  const nx=e.target.closest('.jnext'),L=window.__vcJumpList;   // "next ›": the next pratīka on this word; the card stays pinned and follows it
+  if(nx&&L&&L.length>1&&window.__vcNav){e.stopPropagation();const i=((window.__vcJumpIdx||0)+1)%L.length;window.__vcJumpIdx=i;window.__vcJumpTo=L[i];
+    const of=nx.parentNode.querySelector('.jof');if(of)of.textContent='('+(i+1)+' of '+L.length+')';if(pj){pj.idx=i;pj.to=L[i];}window.__vcNav(L[i]);setTimeout(()=>place(L[i]),450);return;}
+  const jr=e.target.closest('.jrow');if(jr&&window.__vcJumpTo&&window.__vcNav){e.stopPropagation();hideTip(true);window.__vcNav(window.__vcJumpTo);}});   // mūla → commentary (cross-layer link)
+const r=document.documentElement;document.getElementById('tog').onclick=()=>{const c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.setAttribute('data-theme',c=='dark'?'light':'dark')};</script><style>
+#rpt-btn{position:fixed;right:14px;bottom:14px;z-index:80;font:inherit;font-size:13px;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;
+  padding:8px 14px;box-shadow:0 3px 12px rgba(0,0,0,.18);cursor:pointer}
+#rpt-btn:hover{background:var(--bg)}
+#rpt-ov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#rpt-ov.on{display:flex}
+#rpt-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;
+  max-width:440px;width:100%;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#rpt-box h3{margin:0 0 4px;font-size:16px}
+#rpt-box .rpt-sub{margin:0 0 12px;font-size:12px;color:var(--muted)}
+#rpt-box textarea{width:100%;min-height:90px;font:inherit;font-size:14px;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;resize:vertical;box-sizing:border-box}
+#rpt-box .rpt-ctx{margin:10px 0 0;font-size:11px;color:var(--muted);line-height:1.5;
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;max-height:120px;overflow:auto}
+#rpt-box .rpt-row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+#rpt-box button{font:inherit;font-size:13px;border-radius:8px;padding:7px 14px;cursor:pointer;border:1px solid var(--line)}
+#rpt-send{background:var(--ink);color:var(--bg)}
+#rpt-cancel{background:var(--card);color:var(--ink)}
+#rpt-box .rpt-two{display:flex;gap:8px;margin-top:8px}#rpt-box .rpt-two input{flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;box-sizing:border-box}
+#rpt-box .rpt-st{flex:1;align-self:center;font-size:12px;color:var(--muted)}#rpt-box .rpt-hp{position:absolute;left:-9999px}
+</style>
+<button id="rpt-btn" title="Report an issue on this page">⚑ report an issue</button>
+<div id="rpt-ov"><div id="rpt-box">
+  <h3>Report an issue</h3>
+  <p class="rpt-sub">Noticed a wrong meaning, kāraka role, or bhāṣya marking? Tell us — it goes straight to the editors.</p>
+  <textarea id="rpt-txt" placeholder="What looks wrong? (e.g. the kāraka role on a word, a wrong meaning, a mis-coloured bhāṣya span…)"></textarea>
+  <div class="rpt-two"><input id="rpt-name" placeholder="Name (optional)" autocomplete="name"><input id="rpt-mail" type="email" placeholder="Email, for a reply (optional)" autocomplete="email"></div>
+  <input class="rpt-hp" id="rpt-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="rpt-ctx" id="rpt-ctx"></div>
+  <div class="rpt-row"><span class="rpt-st" id="rpt-st"></span><button id="rpt-cancel">Cancel</button><button id="rpt-send">Send</button></div>
+</div></div>
+<script>(function(){
+  var EMAIL="narayanamurthysharma@gmail.com",RELAY="https://script.google.com/macros/s/AKfycbx5m6cln3vbabv_wMq2Rlg6phAzdd1gMJXsf5jmb7OVC_62ULg3wPafuLK6i7593cFwAw/exec";
+  // our Google Apps Script relay (15 s limit) → else the reader's mail app; same as vv-reader.js sendReport
+  function post(url,opt,ms){var c=window.AbortController?new AbortController():null,t;if(c)opt.signal=c.signal;
+    return Promise.race([fetch(url,opt),new Promise(function(_,no){t=setTimeout(function(){if(c)c.abort();no(new Error('timeout'));},ms);})])
+      .then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});}
+  function sendReport(d){
+    return post(RELAY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({name:d.name||'',email:d.email||'',subject:d.subject,page:location.href,message:d.message})},15000)
+      .then(function(r){return r.ok?r.json():{};}).then(function(j){if(!(j&&j.ok===true))throw new Error('not accepted');});}
+  var NAME_KEY='sandhiQuizReporterName',EMAIL_KEY='sandhiQuizReporterEmail';   // shared with the word-card + gym reporters
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch(e){return '';}}
+  function ua(){try{
+    var u=navigator.userAgent||'';
+    var os=/Android/i.test(u)?'Android':/iPhone|iPod/i.test(u)?'iOS':/iPad/i.test(u)?'iPadOS':/Windows/i.test(u)?'Windows':/Mac OS X|Macintosh/i.test(u)?'macOS':/CrOS/i.test(u)?'ChromeOS':/Linux/i.test(u)?'Linux':'unknown OS';
+    var dev=/iPad|Tablet/i.test(u)?'tablet':/Mobi|Android|iPhone|iPod/i.test(u)?'phone':'desktop/laptop';
+    var br=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Version\/.*Safari/.test(u)?'Safari':'unknown browser';
+    return {line:dev+' · '+os+' · '+br+' · viewport '+(window.innerWidth||0)+'×'+(window.innerHeight||0),raw:u};
+  }catch(e){return {line:'(device unavailable)',raw:''};}}
+  function mode(){var p=(location.pathname||'').toLowerCase();
+    return (/-mula|reading-(vc|pd|ab)([.-]|$)/.test(p))?'mūla (padārtha)':'bhāṣya (manana)';}
+  function curVerse(){try{
+    var els=document.querySelectorAll('[id^="v-"]');var best=null,bestTop=-1e9;
+    for(var i=0;i<els.length;i++){var t=els[i].getBoundingClientRect().top;
+      if(t<=120&&t>bestTop){bestTop=t;best=els[i];}}
+    if(!best&&els.length)best=els[0];
+    return best?best.id.replace(/^v-/,''):'(n/a)';
+  }catch(e){return '(n/a)';}}
+  function ctxBlock(){var d=ua();var ctrl=(navigator.serviceWorker&&navigator.serviceWorker.controller)?'sw-controlled':'no-controller';
+    return 'page: '+(location.pathname.split('/').pop()||location.pathname)+'\n'
+      +'text: '+(document.title||'')+'\n'
+      +'mode: '+mode()+'\n'
+      +'verse in view: '+curVerse()+'\n'
+      +'url: '+location.href+'\n'
+      +'device: '+d.line+'\n'
+      +'sw: '+ctrl+'\n'
+      +'user-agent: '+d.raw;}
+  var btn=document.getElementById('rpt-btn'),ov=document.getElementById('rpt-ov'),
+      txt=document.getElementById('rpt-txt'),ctx=document.getElementById('rpt-ctx');
+  if(!btn||!ov)return;
+  var nm=document.getElementById('rpt-name'),ml=document.getElementById('rpt-mail'),st=document.getElementById('rpt-st'),
+      send=document.getElementById('rpt-send'),cancel=document.getElementById('rpt-cancel');
+  function open(){ctx.textContent=ctxBlock();nm.value=ls(NAME_KEY);ml.value=ls(EMAIL_KEY);st.textContent='';send.style.display='';send.disabled=false;
+    cancel.textContent='Cancel';ov.classList.add('on');txt.focus();}
+  function close(){ov.classList.remove('on');}
+  btn.addEventListener('click',open);
+  document.getElementById('rpt-cancel').addEventListener('click',close);
+  ov.addEventListener('click',function(e){if(e.target===ov)close();});
+  send.addEventListener('click',function(){
+    var note=txt.value.trim(),name=nm.value.trim(),mail=ml.value.trim();ls(NAME_KEY,name);ls(EMAIL_KEY,mail);
+    if(document.getElementById('rpt-hp').value){close();return;}   // a bot filled the hidden field
+    var subj='Page report: '+(document.title||'reading')+' — '+curVerse()+' ('+mode()+')';
+    // "Details:" = the reader's words (fetch_reports.py reads it as the comment); the context lines below are key: value fields
+    var message='Problem: Page report\n'+(note?'Details: '+note.replace(/\n+/g,' ')+'\n':'')+'\n--- context (auto-captured) ---\n'+ctxBlock();
+    send.disabled=true;st.textContent='Sending…';
+    sendReport({name:name,email:mail,subject:subj,message:message}).then(function(){
+      st.textContent='Sent — thank you.';send.style.display='none';cancel.textContent='Close';txt.value='';
+    }).catch(function(){
+      // offline or the form service refused: hand the same report to the reader's mail app
+      st.textContent='Could not send from here — opening your mail app instead.';
+      location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent((name?'From: '+name+(mail?' <'+mail+'>':'')+'\n\n':'')+message);
+      send.disabled=false;
+    });
+  });
+})();</script><script>window.VVSYNC={slug:"MPS"};</script><script src="sync.js" defer></script><script src="translit.js"></script></body></html>

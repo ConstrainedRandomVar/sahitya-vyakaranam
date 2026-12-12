@@ -57,6 +57,31 @@
   applyTkm();
   window.__vvApplyTkm = applyTkm;
 
+  // ---- argument-role colours, BETA (⚙ Settings · "Argument roles", Swamiji via Harsha 2026-11-22): pūrvapakṣa / siddhānta /
+  // ekadeśī colouring is machine-marked and NOT checked by hand — it can be wrong (BS bhāṣya, Bṛ 3.9.28.8), and a reader may rely on
+  // it. ON by default (the beta tag was REMOVED 2026-11-23, Harsha, after the bhāṣya speaker review); '0' = off → <html class="vv-noroles">: the words take the plain
+  // text colour, the role pills and role section borders go. The legend keeps its swatches.
+  // Brahmasūtra pages: roles were DISABLED 2026-11-23 (role RCA) and RE-ENABLED the same day once all 665 BS bhāṣya zones were
+  // speaker-reviewed adhikaraṇa by adhikaraṇa against the commentators (analysis-data/bhasya-speaker-spans.json, gate assert_speaker_spans.js).
+  // ROLES_BS stays as the hook: set it back to the reading-bs test to switch BS off again without touching markup.
+  var ROLES_BS = false;
+  function rolesKey() { return 'vv_roles'; }
+  function rolesOn() { if (ROLES_BS) return false; var v = null; try { v = localStorage.getItem('vv_roles'); } catch (e) {} return v !== '0'; }
+  window.__vvRoles = { key: rolesKey, on: rolesOn, bs: ROLES_BS };
+  function applyRoles() { var off = !rolesOn();
+    document.documentElement.classList.toggle('vv-noroles', off);
+    if (!document.getElementById('vvr-roles')) { var st = document.createElement('style'); st.id = 'vvr-roles';
+      var R = ['.purvapaksha', '.siddhanta', '.ekadeshi', '.gw.r-purvapaksha', '.gw.r-siddhanta', '.gw.r-ekadeshi', '.gw.a-purvapaksha', '.gw.a-siddhanta', '.gw.a-ekadeshi'];
+      st.textContent = R.map(function (s) { return 'html.vv-noroles ' + s + ':not(.legend *)'; }).join(',') + '{color:inherit!important}'
+        + 'html.vv-noroles .rolepill:not(.legend *){display:none!important}'
+        + 'html.vv-noroles .secband.r-purvapaksha,html.vv-noroles .secband.r-siddhanta{border-left-color:var(--line,#ddd)!important}'
+        + '.vvr-beta{display:inline-block;font:700 9.5px/1.5 -apple-system,system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:0 5px;margin-inline-start:4px;border:1px solid currentColor;border-radius:8px;color:var(--muted,#7a6a55);vertical-align:1px;cursor:help}';
+      (document.head || document.documentElement).appendChild(st); }
+    if (window.__vvLegendNotes) window.__vvLegendNotes();
+  }
+  applyRoles();
+  window.__vvApplyRoles = applyRoles;
+
   // ---- reading text size (⚙ Settings · "Text size", Harsha 2026-10-21 #3) — scales ALL page text, not the layout: every px
   // font-size in the page's styles (and inline style attributes) becomes calc(Npx * var(--vvfs)), and rem/em follow the root.
   // NOT CSS zoom: zoom also scales the coordinates the word cards / laser / bookmark button are placed with (measured
@@ -233,7 +258,7 @@
         var act = e.target.getAttribute && e.target.getAttribute('data-act');
         if (act === 'new') addNew();
         else if (act === 'rm') { S.bookmarks.remove(bid); closePop(); refreshStar(); }
-        else if (act === 'ok') { S.bookmarks.update(bid, { note: note.value.trim() }); closePop(); }
+        else if (act === 'ok') { S.bookmarks.update(bid, { note: note.value.trim() }); if (nm.value.trim()) { var c2 = S.collections.create(nm.value.trim()); S.collections.addItem(c2, bid); } closePop(); }   // a name typed but not ＋'d is still filed (reader report 2026-11-07: done used to drop it)
       });
       if (!cols.length) nm.focus();
     });
@@ -290,6 +315,7 @@
       var at2 = selBtn; selBtn = null; collectPopover(bid, at2, true); at2.remove(); refreshStar();
     });
     document.body.appendChild(selBtn);
+    if (window.VVParse) window.VVParse.decorate(selBtn, range);   // EXPERIMENTAL 🧩 parse this sentence (vv-parse.js, ⚙ Experimental, off by default)
   }
   function onSelectionEnd(e) {
     var mouse = e && e.type === 'mouseup';
@@ -312,9 +338,14 @@
   function canon(x) { return String(x || '').replace(/[\s‌‍]+/g, ''); }
   var HL_SKIP = '#tip,.gtip,.vvr-pop,.vvr-drawer,.vvr-sel,.vvr-hint,#vvs,.vvh-pin,script,style,.legend';
   function verseOf(node) { var e = node && (node.nodeType === 3 ? node.parentElement : node); return e && e.closest ? e.closest('[id^="v-"]') : null; }
-  function textNodes(root) {   // visible text nodes in document order (whitespace-only ones included — they keep the wash continuous)
+  // mode (painting only): the verse's two lines, सन्धि .vjoin and पद .vpada, are shown one at a time since 2026-12-06 (before: पद mode hid
+  // the सन्धि line, सन्धि mode showed both). A highlight is painted wherever its text is, in whichever line: 'both' = both lines, 'novj' =
+  // the पद line only, 'novp' = the सन्धि line only — so a highlight made under either the old or the new view still finds its text
+  function textNodes(root, mode) {   // visible text nodes in document order (whitespace-only ones included — they keep the wash continuous)
     var vis = new Map();
-    function shown(e) { if (!e || e === root.parentNode) return true; if (vis.has(e)) return vis.get(e); var v = getComputedStyle(e).display !== 'none' && shown(e.parentElement); vis.set(e, v); return v; }
+    function line(e) { if (!mode || !e.classList) return 0; if (e.classList.contains('vjoin')) return 1; if (e.classList.contains('vpada') && e.previousElementSibling && e.previousElementSibling.classList.contains('vjoin')) return 2; return 0; }
+    function shown(e) { if (!e || e === root.parentNode) return true; if (vis.has(e)) return vis.get(e); var L = line(e);
+      var v = (L ? (L === 1 ? mode !== 'novj' : mode !== 'novp') : getComputedStyle(e).display !== 'none') && shown(e.parentElement); vis.set(e, v); return v; }
     // a bhāṣya word carries a joined copy (.bhsj) and a split पद copy (.bhsp), one of them hidden by the view: ALWAYS anchor on the
     // joined copy (whichever view is showing), so a highlight made in पद view still paints in सन्धि view and vice versa
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, out = [];
@@ -345,7 +376,12 @@
   }
   function paintOne(h) {
     var v = document.getElementById('v-' + h.ref); if (!v) return false;
-    var all = textNodes(v), T = all.map(function (n) { return canon(origText(n)); }), best = null;
+    var modes = [null, 'both', 'novj', 'novp'];
+    for (var q = 0; q < modes.length; q++) if (paintIn(h, v, textNodes(v, modes[q]))) return true;
+    return false;
+  }
+  function paintIn(h, v, all) {
+    var T = all.map(function (n) { return canon(origText(n)); }), best = null;
     for (var i = 0; i < all.length; i++) {
       if (!T[i] || h.quote.indexOf(T[i]) !== 0) continue;
       var acc = '', j = i;
@@ -556,6 +592,17 @@
       if (!note) { note = el('a', { class: 'vvr-lnote', href: '#', title: 'Commentary markers are off by default — turn this one on in ☰ → ⚙ Settings' }, '⚙ to show');
         note.addEventListener('click', function (e) { e.preventDefault(); withSettings(function () { VVSettings.open(); }); }); it.appendChild(note); }
     });
+    // argument-role swatches (पूर्वपक्षः / सिद्धान्तः / एकदेशी): a BETA tag on each; while the colours are off, "⚙ off" after it
+    var rolesOff = window.__vvRoles ? !window.__vvRoles.on() : false;
+    [].forEach.call(L.querySelectorAll('.item'), function (it) {
+      var sw = it.querySelector('.sw'), st = sw ? (sw.getAttribute('style') || '') : '';
+      if (!/--(purva|sid|eka)\)/.test(st) && !it.querySelector('.rolepill,.purvapaksha,.siddhanta,.ekadeshi')) return;
+      if (window.__vvRoles && window.__vvRoles.bs) { it.style.display = 'none'; return; }
+      var note = it.querySelector('.vvr-lnote');
+      if (!rolesOff) { if (note) note.remove(); return; }
+      if (!note) { note = el('a', { class: 'vvr-lnote', href: '#', title: 'Argument-role colours are turned off — turn them back on in ☰ → ⚙ Settings' }, '⚙ off');
+        note.addEventListener('click', function (e) { e.preventDefault(); withSettings(function () { VVSettings.open(); }); }); it.appendChild(note); }
+    });
   }
   window.__vvLegendNotes = legendNotes;
 
@@ -595,6 +642,13 @@
       var unread = el('button', { class: 'vvr-unread', type: 'button', title: 'Show the header', 'aria-label': 'Show the header' }, ICON_IN);
       unread.addEventListener('click', function () { readMode(false); });
       document.body.appendChild(unread);
+      // chapter pager (nav.js pagerHtml, 2026-12-06): «next / previous chapter» pressed IN reading mode opens the neighbour page in reading
+      // mode too — a one-shot hand-over (sessionStorage, ≤ 1 min), not a remembered setting: any other arrival still opens with the header
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.vv-pg');
+        if (a && document.documentElement.classList.contains('vv-readmode')) try { sessionStorage.setItem('vv_pager_read', String(Date.now())); } catch (x) {}
+      }, true);
+      try { var pr = +sessionStorage.getItem('vv_pager_read'); if (pr) { sessionStorage.removeItem('vv_pager_read'); if (Date.now() - pr < 60000) document.documentElement.classList.add('vv-readmode'); } } catch (x) {}
     }
     // टीका ⇕ (before ☰) — on load if the page has fold-outs, and again when a lazy lane brings some (Pūrṇānandī arrives with the
     // Ratnaprabhā lane: the BS pages had no button at all — Harsha 2026-10-26)
@@ -622,6 +676,9 @@
       document.body.appendChild(cr); }
     // in-text search (🔍 next to ☆ 📝, 2026-10-13) — vv-insearch.js shows itself only on texts the search site indexes
     var isrc = document.createElement('script'); isrc.src = 'vv-insearch.js'; isrc.async = true; document.head.appendChild(isrc);
+    // EXPERIMENTAL 🧩 parse a bhāṣya sentence (Harsha 2026-11-29): loaded ONLY when ⚙ Settings → Experimental turned it on (vv_x_parse = '1')
+    window.__vvLoadParse = function () { if (window.VVParse || document.getElementById('vvp-js')) return; var p = document.createElement('script'); p.id = 'vvp-js'; p.src = 'vv-parse.js'; p.async = true; document.head.appendChild(p); };
+    try { if (localStorage.getItem('vv_x_parse') === '1' && !(window.VV_PROFILE && (window.VV_PROFILE.omit || []).indexOf('experimental') >= 0)) window.__vvLoadParse(); } catch (x) {}
     // offline reading (vv-offline.js): register the service worker from reading pages too, and bring saved texts up to date
     var osrc = document.createElement('script'); osrc.src = 'vv-offline.js'; osrc.async = true;
     osrc.onload = function () { if (!window.VVOffline) return; VVOffline.register(); setTimeout(function () { VVOffline.refresh(); }, 4000); };
@@ -752,7 +809,12 @@
     var lab = w.closest('[data-label]'); if (lab) return lab.getAttribute('data-label');
     if (w.closest('.mula-zone')) return 'मूलम्';
     if (w.closest('.bh-zone')) return 'भाष्यम्';
-    var sd = w.closest('[data-side]'); if (sd && sd.tagName !== 'BUTTON') return sd.getAttribute('data-side');
+    // a lane container (ṭīkā / TippaNi block) — NOT <body>/<html>, whose data-side is the page's current VIEW, not the word's layer
+    // (a bhāṣya word tapped in the TippaNi view was reported as "tippani", 2026-11-06)
+    var sd = w.parentElement && w.parentElement.closest('[data-side]:not(body):not(html):not(button)'); if (sd) return sd.getAttribute('data-side');
+    // else the word's key says it: Slug:ref:bN / ibN = bhāṣya (ib = intro), Slug:ref:N = mūla, Slug:ref:t<lane>_… = that lane
+    var k = w.getAttribute('data-k') || '', km = /:(i?b\d|\d+$|t([a-z]+)_)/.exec(k);
+    if (km) return km[2] || (/^i?b/.test(km[1]) ? 'भाष्यम्' : 'मूलम्');
     // no named layer on this page: report where the word sits (its containers' classes), never a guessed name
     var chain = [], e = w.parentElement;
     while (e && e !== document.body && chain.length < 4) { if (e.className && typeof e.className === 'string' && !/^v$/.test(e.className)) chain.unshift(e.className.split(' ')[0]); if (e.id && /^vb?-/.test(e.id)) break; e = e.parentElement; }
@@ -771,7 +833,7 @@
     return {
       word: word, ref: ref, layer: layer, title: title,
       link: pageUrl() + (word ? '?hl=' + encodeURIComponent(word) : '') + (ref ? '#v-' + ref : ''),
-      key: (w && w.getAttribute('data-k')) || '',
+      key: (w && (w.getAttribute('data-k') || w.getAttribute('data-pk'))) || '',
       card: textOf(card), device: device()
     };
   }
@@ -854,7 +916,7 @@
   function scan() { [].forEach.call(document.querySelectorAll('#tip,.gtip'), watch); }
   // the word whose card is being pinned (cards are filled by the page's own click handler, after this capture listener)
   document.addEventListener('click', function (e) {
-    var w = e.target.closest && e.target.closest('.w,.gw');
+    var w = e.target.closest && e.target.closest('.w,.gw,.jw');   // .jw = a printed सन्धि word (its card = its पद pieces' cards)
     if (w && !w.closest('#tip,.gtip,#vvrep-ov')) lastWord = w;
   }, true);
   function start() {
@@ -862,4 +924,133 @@
     new MutationObserver(scan).observe(document.body, { childList: true });   // .gtip is created by the page's script at load
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+// ---- keep an open page up to date (Harsha 2026-11-21): a reading page left open across classes kept showing what it had when it
+// was opened (Bṛhad 2.5.19 pratīka colouring, fixed 11-05, still old on a screen on 11-12). Nothing reloads a reading page by itself
+// — the service worker only updates in the background. So: on load, note this page's fingerprint in offline.json (build_deploy.js
+// §7 "pages": the page + its kv snippets + its lanes + its text's gloss); check again when the tab comes back into view, when the
+// browser comes back online and every 15 minutes; when it has changed, reload — but only
+//   · once the server really serves the new files (each changed file is fetched afresh and its hash checked: GitHub's CDN can lag),
+//   · when nothing would be lost: not while typing (a focused box, or a key in the last 30 s), with a selection, an open popover /
+//     notes drawer / ⚙ / dictionary / pinned word card, a share-reading session, a Drive sign-in or sync, or an offline save running,
+//   · at most once per hour per page (localStorage vv_autoreload:<url>).
+// Before reloading it notes the verse at the top line (and reading mode) in sessionStorage and puts the reader back there after.
+// window.__vvUpdate = { state: 'checking' | 'current' | 'waiting' | 'off', src } — ⚙ shows it with the site version.
+(function () {
+  'use strict';
+  if (window.__vvUpdate) return;
+  var PAGE = location.pathname.split('/').pop() || '';
+  if (!/^reading-.*\.html$/.test(PAGE)) return;
+  var BASE = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+  var HOUR = 3600000, EVERY = 15 * 60000, RETRY = 15000, TYPING = 30000;
+  var LS = 'vv_autoreload:' + BASE + PAGE, POS = 'vv_autoreload_pos';
+  var U = window.__vvUpdate = { state: 'checking', src: null };
+  var m0 = null, lastKey = 0, retryT = null, checking = false;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function manifest() {
+    return fetch(BASE + 'offline.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('offline.json ' + r.status); return r.json(); });
+  }
+  // this page's files in a manifest: { name: hash }
+  function filesOf(m) {
+    var out = {}, base = PAGE.replace(/^reading-/, '').replace(/\.html$/, ''), key = base.replace(/-\d+$/, ''), t = m.texts && m.texts[key];
+    if (!t) return out;
+    t.files.forEach(function (r) { if (r[0] === PAGE || r[0] === 'kv-' + base + '.json' || r[0] === 'gloss-' + key + '.json') out[r[0]] = r[2]; });
+    (t.parts || []).forEach(function (p) { p.files.forEach(function (r) { if (r[0] === 'lane-' + base + '-' + p.id + '.json') out[r[0]] = r[2]; }); });
+    return out;
+  }
+  function fp(m) { return m && m.pages && m.pages[PAGE] ? m.pages[PAGE][0] : null; }
+  function hex10(buf) { return crypto.subtle.digest('SHA-256', buf).then(function (d) { return [].map.call(new Uint8Array(d).slice(0, 5), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
+  // fetch each changed file afresh (also refreshes the browser's HTTP cache, so the reload gets these bytes) and check its hash
+  function serverReady(m1) {
+    var a = filesOf(m0), b = filesOf(m1), changed = Object.keys(b).filter(function (f) { return a[f] !== b[f]; });
+    if (!window.crypto || !crypto.subtle) return Promise.resolve(true);
+    return Promise.all(changed.map(function (f) {
+      return fetch(BASE + f, { cache: 'reload' }).then(function (r) { if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); })
+        .then(hex10).then(function (h) { return h === b[f]; });
+    })).then(function (ok) { return ok.every(Boolean); }, function () { return false; });
+  }
+  function onScreen(e) {   // laid out AND inside the window (the closed notes drawer is only slid off-screen)
+    var r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight && getComputedStyle(e).visibility !== 'hidden';
+  }
+  function shown(sel) { return [].some.call(document.querySelectorAll(sel), onScreen); }
+  function busy() {
+    var a = document.activeElement;
+    if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return 'typing';
+    if (Date.now() - lastKey < TYPING) return 'typing';
+    var s = window.getSelection && window.getSelection(); if (s && !s.isCollapsed && String(s).trim()) return 'selection';
+    if ([].some.call(document.querySelectorAll('textarea'), function (t) { return t.value.trim() && onScreen(t); })) return 'unsent text';
+    if (shown('.vvr-pop,.vvr-drawer.open,.vvr-sel,#vvset-ov.on,.vvset-dict,#tip.pinned,.gtip.pinned,dialog[open],#vvsync')) return 'open panel';
+    if (window.__vvPresenting) return 'share reading';
+    if (lsGet('vvsync:auth') || lsGet('vvsync:code')) return 'sign-in';
+    if (window.VVSync && VVSync.status && VVSync.status().busy) return 'syncing';
+    if (window.VVOffline && VVOffline.busy && VVOffline.busy()) return 'offline save';
+    return '';
+  }
+  function line() { var n = document.getElementById('reading-nav'), b = 0; if (n) { var r = n.getBoundingClientRect(); if (r.bottom > 0) b = r.bottom; } return b + 12; }
+  function topAnchor() {
+    var y = line(), pick = null, list = [].slice.call(document.querySelectorAll('[id^="v-"]')).filter(function (a) { return a.getClientRects().length > 0; });
+    for (var i = 0; i < list.length; i++) { if (list[i].getBoundingClientRect().top <= y) pick = list[i]; else break; }
+    pick = pick || list[0];
+    return pick ? { id: pick.id, off: Math.round(pick.getBoundingClientRect().top - y) } : null;
+  }
+  function reloadNow() {
+    var at = topAnchor();
+    try { sessionStorage.setItem(POS, JSON.stringify({ page: PAGE, id: at && at.id, off: at ? at.off : 0, y: window.scrollY, read: document.documentElement.classList.contains('vv-readmode'), t: Date.now() })); } catch (e) {}
+    try { localStorage.setItem(LS, String(Date.now())); } catch (e) {}
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+    location.reload();
+  }
+  function tryReload() {
+    clearTimeout(retryT);
+    var since = Date.now() - (parseInt(lsGet(LS), 10) || 0);
+    if (since < HOUR) { retryT = setTimeout(tryReload, HOUR - since + 1000); return; }
+    if (busy()) { retryT = setTimeout(tryReload, RETRY); return; }
+    reloadNow();
+  }
+  function check() {
+    if (checking || U.state === 'waiting' || !navigator.onLine) return;
+    checking = true;
+    manifest().then(function (m1) {
+      U.src = m1.src || null;
+      if (!m0 || !fp(m0)) { m0 = m1; U.state = fp(m1) ? 'current' : 'off'; return; }
+      if (!fp(m1) || fp(m1) === fp(m0)) { U.state = 'current'; return; }
+      return serverReady(m1).then(function (ok) {
+        if (!ok) return;                       // the CDN still serves the old files — try again at the next check
+        U.state = 'waiting'; tryReload();
+      });
+    }).catch(function () {}).then(function () { checking = false; });
+  }
+
+  // after an auto-reload: back to the verse at the top line (lanes and fonts settle after load, so put it back a few times,
+  // unless the reader has started moving)
+  function restore() {
+    var p = null;
+    try { p = JSON.parse(sessionStorage.getItem(POS) || 'null'); sessionStorage.removeItem(POS); } catch (e) {}
+    try { history.scrollRestoration = 'auto'; } catch (e) {}
+    if (!p || p.page !== PAGE || Date.now() - p.t > 120000) return;
+    if (p.read) document.documentElement.classList.add('vv-readmode');
+    var moved = false, stop = function () { moved = true; };
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, stop, { once: true, passive: true }); });
+    function put() {
+      if (moved) return;
+      var a = p.id && document.getElementById(p.id);
+      if (a && a.getClientRects().length) window.scrollBy(0, a.getBoundingClientRect().top - line() - p.off);
+      else window.scrollTo(0, p.y || 0);
+    }
+    put(); [300, 1000, 2500].forEach(function (ms) { setTimeout(put, ms); });
+  }
+
+  function start() {
+    restore();
+    document.addEventListener('keydown', function () { lastKey = Date.now(); }, true);
+    document.addEventListener('input', function () { lastKey = Date.now(); }, true);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { check(); if (U.state === 'waiting') tryReload(); } });
+    window.addEventListener('online', check);
+    setInterval(function () { if (!document.hidden) check(); }, EVERY);
+    check();
+  }
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 })();

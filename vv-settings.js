@@ -6,6 +6,8 @@
 //   vv_script      reading-page script — applied by translit.js (#scriptpick)
 //   vv_quiet_hover word cards + "bookmark passage" prompt on hover: OFF by default = quiet ('0' = always show) — peek.js
 //   vv_pill_*      commentary markers: HIDDEN by default ('1' = shown) — applied by vv-reader.js (__vvApplyPills)
+//   vv_roles       argument-role colours (pūrvapakṣa/siddhānta/ekadeśī), BETA: SHOWN by default ('0' = off) — vv-reader.js (__vvApplyRoles)
+//                  (never shown on the Brahmasūtra pages — disabled there until rebuilt; the row is greyed out on those pages)
 //   vv_tkmark      commentary links (dashed underline on words a commentary quotes): SHOWN by default ('0' = off) — vv-reader.js (__vvApplyTkm)
 //   vv_vyut        word cards' व्युत्पत्तिः row (dictionary derivations): '' = folded to one line (default) · 'open' · '0' = off — read by the card itself (kvrow)
 //   fold:<key>     commentary fold-out defaults (VVStore.folds)
@@ -61,6 +63,9 @@
     + '@media(prefers-color-scheme:dark){html:not([data-theme=light]) .vvset-prb{border-color:#d977de;color:#d977de}html:not([data-theme=light]) .vvset-maha{border-color:#f472b6;color:#f472b6}}'
     + '.vvset-tkm{text-decoration:underline dashed color-mix(in srgb,#475569 72%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.38em;text-decoration-skip-ink:none}html[data-theme=dark] .vvset-tkm{text-decoration-color:color-mix(in srgb,#94a3b8 72%,transparent)}#vvset-box .mk.off .vvset-tkm{text-decoration:none}'
     + 'html[data-theme=dark] .vvset-prb{border-color:#d977de;color:#d977de}html[data-theme=dark] .vvset-maha{border-color:#f472b6;color:#f472b6}'
+    + '.vvset-beta{display:inline-block;font:700 9.5px/1.5 -apple-system,system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:0 5px;margin-inline-start:4px;border:1px solid currentColor;border-radius:8px;color:var(--muted,#7a6a55);vertical-align:1px}'
+    + '.vvset-pp{color:#b91c1c}.vvset-sid{color:#15803d}#vvset-box .mk.off .sample .vvset-pp,#vvset-box .mk.off .sample .vvset-sid{color:inherit}'
+    + 'html[data-theme=dark] .vvset-pp{color:#f79a9a}html[data-theme=dark] .vvset-sid{color:#83e0a0}@media(prefers-color-scheme:dark){html:not([data-theme=light]) .vvset-pp{color:#f79a9a}html:not([data-theme=light]) .vvset-sid{color:#83e0a0}}'
     + '#vvset-box .vvset-btn{font:inherit;border:1px solid var(--brand,#d97706);background:var(--brand,#d97706);color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}'
     + '#vvset-box .vvset-btn2{font:inherit;font-size:13px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;border-radius:8px;padding:4px 10px;cursor:pointer}'
     + '#vvset-box .done{text-align:right}#vvset-box .done button{font:inherit;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:inherit;border-radius:8px;padding:6px 14px;cursor:pointer}'
@@ -94,6 +99,10 @@
     if (!sisterSite()) h += '<div class="row"><div class="lab">Commentary links</div><div class="mk"><label class="chk"><input type="checkbox" id="vvset-tkm"> Underline the words a commentary explains</label>'
       + '<div class="sample"><span class="vvset-tkm">अशोच्यान्</span> अन्वशोचस्त्वं प्रज्ञावादांश्च भाषसे</div></div>'
       + '<div class="hint">A light dashed line under each word that the chosen commentary quotes as a pratīka — tap it to jump there. With no commentary chosen, every such word in the bhāṣya, darker the more commentaries quote it. On by default.</div></div>';
+    // argument-role colours (Swamiji via Harsha 2026-11-22; beta tag removed 2026-11-23): on by default, can be turned off
+    if (!sisterSite()) h += '<div class="row"><div class="lab">Argument roles</div><div class="mk"><label class="chk"><input type="checkbox" id="vvset-roles"> Colour the bhāṣya’s pūrvapakṣa / siddhānta / ekadeśī passages</label>'
+      + '<div class="sample"><span class="vvset-pp">ननु च … इति चेत् —</span> <span class="vvset-sid">न, …</span></div></div>'
+      + '<div class="hint">In Śaṅkara\'s bhāṣya on the Upaniṣads, the Gītā and the Brahmasūtra, each coloured passage was checked against what the commentators (Ānandagiri, Ratnaprabhā …) say about who is speaking; in the other commentaries the colours are still marked by machine. Either way, use them as a guide, never as the final word on who is speaking. On by default.</div></div>';
     if (!sisterSite()) h += '<div class="row"><div class="lab">Word derivations</div><select id="vvset-vyut"><option value="">Folded (one line)</option><option value="open">Open</option><option value="0">Off</option></select>'
       + '<div class="hint">The व्युत्पत्तिः row on word cards — how a word is derived, quoted from शब्दार्थकौस्तुभः, वाचस्पत्यम् and शब्दकल्पद्रुमः. Folded by default; tap ▸ on a pinned card to open it.</div></div>';
     h += '<div class="row"><div class="lab">Page buttons</div>'
@@ -104,15 +113,21 @@
     if (folds.length) h += '<div class="row"><div class="lab">Commentary fold-outs</div>'
       + folds.map(function (f) { return '<label class="chk" style="justify-content:space-between;gap:10px;margin-bottom:4px"><span>' + esc(f.label) + ' <span class="hint" style="display:inline">· ' + esc(f.sub || '') + '</span></span><select data-fold="' + esc(f.key) + '"><option value="collapsed">Collapsed</option><option value="expanded">Expanded</option></select></label>'; }).join('')
       + '<div class="hint">How collapsed commentary layers open when a page loads. Each page’s <b>टीका ⇕</b> button expands or collapses them on that page only.</div></div>';
-    // ☁ Google-Drive sync is SHELVED (Harsha 2026-10-21: it must upload always, not stop after the ~1 h browser token) — the
-    // section and vv-sync.js stay in the repo, switched off here; set SYNC_ON = true to revive.
-    var SYNC_ON = false;
+    // ☁ Google-Drive sync — revived 2026-11-06 (shelved 2026-10-21 because the browser-only token stopped after ~1 h; it now renews
+    // silently through the token broker, corpus/sync-token-broker/). SYNC_ON = false hides the section again.
+    var SYNC_ON = true;
     if (SYNC_ON && window.VVStore && VVStore.SITE !== 'search') h += '<div class="sep">☁ Your data</div>'
       + '<div class="row" id="vvset-sync"><div class="lab">Sync with Google Drive</div>'
-      + '<div class="hint" style="margin:0 0 6px">Keep your bookmarks, highlights and notes in <b>your own</b> Google Drive, so they follow you to your other devices. They go into a hidden app folder only this site can use; we never receive them. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div>'
+      + '<div class="hint" style="margin:0 0 6px">Keep a safe copy of your bookmarks, highlights and notes in <b>your own</b> Google Drive. Worth it even on one device: browsers can clear a site’s stored data (clearing history, Safari after 7 days without a visit), and sync brings it all back. They also follow you to your other devices. They go into a hidden app folder only this site can use; we never receive them. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div>'
       + '<div class="vvset-syncst"></div></div>';
     h += '<div class="sep"><span class="dv">संस्कृत-भाषा-व्यायाम-शाला</span> · Sanskrit gym</div>'
-      + '<div class="row"><label class="chk"><input type="checkbox" id="vvset-auto"> Auto-advance to the next question after answering</label></div>'
+      + '<div class="row"><label class="chk"><input type="checkbox" id="vvset-auto"> Auto-advance to the next question after answering</label></div>';
+    // EXPERIMENTAL (Harsha 2026-11-29): features on trial — off by default, invisible until turned on here. Not on the sister site; a site profile
+    // can leave the whole section out (site-profiles.json omit "experimental" — prod does).
+    if (!sisterSite() && !(window.VV_PROFILE && (window.VV_PROFILE.omit || []).indexOf('experimental') >= 0)) h += '<div class="sep">🧪 Experimental <span class="hint" style="display:inline;font-weight:400">· on trial — may change or go away</span></div>'
+      + '<div class="row"><label class="chk"><input type="checkbox" id="vvset-xparse"> 🧩 Parse a bhāṣya sentence</label>'
+      + '<div class="hint">Select two or more words of one bhāṣya sentence (not across a daṇḍa), then right-click — or hold <b>Cmd/Ctrl</b> as you finish selecting; on a phone, long-press — and choose 🧩: the sentence’s clauses with its words as printed, the commentator’s glosses, the role of each word, the phrases that belong together, what a न negates and the meaning, with a step-by-step practice; for some sentences also a folded machine anvaya (prose order). Texts: the Gītā bhāṣya (chapters 2–18), Kena, Kaṭha, Muṇḍaka and Īśa. Machine analysis, checked by sample reviews but not sentence by sentence. Off by default.</div></div>';
+    h += '<div class="hint vvset-ver" style="margin:10px 0 6px"></div>'
       + '<div class="done"><button type="button" id="vvset-done">Done</button></div>';
     return h;
   }
@@ -124,16 +139,21 @@
     var th = box.querySelector('#vvset-theme'); if (th) { var tv = get('vv_theme'); th.value = tv === 'light' || tv === 'dark' ? tv : ''; }
     var hv = box.querySelector('#vvset-hover'); if (hv) hv.checked = !quietOn();
     var vy = box.querySelector('#vvset-vyut'); if (vy) { var vv = get('vv_vyut'); vy.value = vv === 'open' || vv === '0' ? vv : ''; }
+    var ro = box.querySelector('#vvset-roles'); if (ro) { ro.checked = window.__vvRoles ? window.__vvRoles.on() : get('vv_roles') !== '0'; if (window.__vvRoles && window.__vvRoles.bs) ro.disabled = true; ro.closest('.mk').classList.toggle('off', !ro.checked); }
     var tk = box.querySelector('#vvset-tkm'); if (tk) { tk.checked = get('vv_tkmark') !== '0'; tk.closest('.mk').classList.toggle('off', !tk.checked); }
     [].forEach.call(box.querySelectorAll('[data-pill]'), function (c) { c.checked = markerOn(c.getAttribute('data-pill')); c.closest('.mk').classList.toggle('off', !c.checked); });
     var S = window.VVStore; if (S && S.folds) [].forEach.call(box.querySelectorAll('select[data-fold]'), function (s) { s.value = S.folds.get(s.getAttribute('data-fold')); });
     var au = box.querySelector('#vvset-auto'); if (au) au.checked = get('vyakarana_auto_advance') !== '0';
     var rp = box.querySelector('#vvset-report'); if (rp) rp.checked = get('vv_show_report') !== '0';
     var sh = box.querySelector('#vvset-share'); if (sh) sh.checked = get('vv_show_share') === '1';
+    var xp = box.querySelector('#vvset-xparse'); if (xp) xp.checked = get('vv_x_parse') === '1';
   }
   function wire(ov, box) {
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     box.querySelector('#vvset-done').addEventListener('click', close);
+    var xp = box.querySelector('#vvset-xparse'); if (xp) xp.addEventListener('change', function () {   // 🧪 experimental: 🧩 parse a bhāṣya sentence
+      if (xp.checked) { set('vv_x_parse', '1'); if (window.__vvLoadParse) window.__vvLoadParse(); } else { try { localStorage.removeItem('vv_x_parse'); } catch (e) {} }
+    });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) close(); });
     [].forEach.call(box.querySelectorAll('[data-size]'), function (b) { b.addEventListener('click', function () {
       set('vv_text_size', b.getAttribute('data-size')); if (window.__vvTextScale) window.__vvTextScale(parseFloat(b.getAttribute('data-size'))); reflect(box); }); });
@@ -151,6 +171,8 @@
     [].forEach.call(box.querySelectorAll('[data-pill]'), function (c) { c.addEventListener('change', function () {
       set(c.getAttribute('data-pill'), c.checked ? '1' : '0'); if (window.__vvApplyPills) window.__vvApplyPills(); reflect(box); }); });
     var vy = box.querySelector('#vvset-vyut'); if (vy) vy.addEventListener('change', function () { if (vy.value) set('vv_vyut', vy.value); else { try { localStorage.removeItem('vv_vyut'); } catch (e) {} } });
+    var ro = box.querySelector('#vvset-roles'); if (ro) ro.addEventListener('change', function () {
+      set('vv_roles', ro.checked ? '1' : '0'); if (window.__vvApplyRoles) window.__vvApplyRoles(); reflect(box); });
     var tk = box.querySelector('#vvset-tkm'); if (tk) tk.addEventListener('change', function () {
       set('vv_tkmark', tk.checked ? '1' : '0'); if (window.__vvApplyTkm) window.__vvApplyTkm(); reflect(box); });
     var S = window.VVStore; [].forEach.call(box.querySelectorAll('select[data-fold]'), function (s) { s.addEventListener('change', function () { if (S && S.folds) S.folds.set(s.getAttribute('data-fold'), s.value); }); });
@@ -164,25 +186,57 @@
   function syncUI(box) {
     var host = box.querySelector('.vvset-syncst'); if (!host) return;
     withSync(function () {
+      var ago = function (ts) { var s = Math.round((Date.now() - new Date(ts)) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : new Date(ts).toLocaleString(); };
+      // "Switch account" opens this small choice first, so the sign-in pop-up comes straight from a click (2026-11-07)
+      var switching = false;
+      var switchBox = function (st) {
+        if (!switching) return '';
+        return '<div class="hint vvset-switch" style="margin:8px 0 0;padding:8px 10px;border:1px solid currentColor;border-radius:8px">Sign in with a different Google account. Everything saved in this browser stays here and is copied to the new account’s Drive.'
+          + (st.who ? '<br><label><input type="checkbox" data-sync-revoke checked> Also remove this site’s access from <b>' + esc(st.who) + '</b> (untick if you use that account on another device)</label>' : '')
+          + '<br><button type="button" class="vvset-btn" data-sync="switchgo" style="margin-top:6px">Choose account…</button> <button type="button" class="vvset-btn2" data-sync="switchno">Cancel</button></div>';
+      };
       var draw = function (st) {
-        var last = st.last ? (st.last.ok ? 'last synced ' + new Date(st.last.ts).toLocaleString() : '⚠ ' + esc(st.last.msg || 'sync failed')) : '';
+        var line = st.busy ? 'syncing…' : st.last ? (st.last.ok ? (st.last.msg ? esc(st.last.msg) : 'synced ' + ago(st.last.ts)) : '⚠ ' + esc(st.last.msg || 'sync failed') + ' — will retry') : '';
         host.innerHTML = !st.on
-          ? '<button type="button" class="vvset-btn" data-sync="on">Sign in with Google &amp; sync</button>'
-          : '<div class="hint" style="margin:0 0 6px">On' + (st.who ? ' · ' + esc(st.who) : '') + (last ? ' · ' + last : '') + (st.signedIn ? '' : ' · <b>sign in again to sync on this visit</b>') + '</div>'
-            + '<button type="button" class="vvset-btn" data-sync="' + (st.signedIn ? 'now' : 'signin') + '">' + (st.signedIn ? '⟳ Sync now' : 'Sign in again') + '</button> '
-            + '<button type="button" class="vvset-btn2" data-sync="off">Turn off</button> <button type="button" class="vvset-btn2" data-sync="del" title="Delete the copy in your Google Drive (this browser keeps its data)">Delete Drive copy</button>';
+          ? (st.noDrive ? '<div class="hint" style="margin:0 0 6px;color:#b45309">⚠ ' + esc(st.noDriveMsg) + '</div>' : '')
+            + '<button type="button" class="vvset-btn" data-sync="on">Sign in with Google &amp; sync</button>'
+            + '<div class="hint" style="margin:6px 0 0">Sign in once on each computer, phone or tablet; after that it keeps syncing by itself.</div>'
+          : st.reauth
+          ? '<div class="hint" style="margin:0 0 6px"><b>Sync paused</b> — ' + (st.noDrive ? esc(st.noDriveMsg) : 'Google needs you to sign in again' + (st.who ? ' (' + esc(st.who) + ')' : '') + '.') + ' Nothing is lost: your data is in this browser and in your Drive.</div>'
+            + '<button type="button" class="vvset-btn" data-sync="signin">Sign in again</button> <button type="button" class="vvset-btn2" data-sync="switch">Use another account</button> <button type="button" class="vvset-btn2" data-sync="off">Turn off</button>' + switchBox(st)
+          : '<div class="hint" style="margin:0 0 6px">☁ On' + (st.who ? ' · ' + esc(st.who) : '') + (line ? ' · ' + line : '') + '</div>'
+            + '<button type="button" class="vvset-btn" data-sync="now">⟳ Sync now</button> '
+            + '<button type="button" class="vvset-btn2" data-sync="off" title="Stop syncing in this browser. Your other devices keep syncing.">Turn off here</button> '
+            + '<button type="button" class="vvset-btn2" data-sync="del" title="Delete the copy in your Google Drive (this browser keeps its data)">Delete Drive copy</button> '
+            + '<button type="button" class="vvset-btn2" data-sync="switch" title="Signed in with the wrong Google account? Switch here.">Switch account</button>' + switchBox(st);
       };
       draw(VVSync.status()); if (!host.__vvWired) { host.__vvWired = true; VVSync.onStatus(draw); }
       host.onclick = function (e) {
         var a = e.target.getAttribute && e.target.getAttribute('data-sync'); if (!a) return;
         var busy = function (p) { e.target.disabled = true; e.target.textContent = '…'; p.catch(function (x) { alert(x.message); }).then(function () { draw(VVSync.status()); }); };
         if (a === 'on') busy(VVSync.enable());
-        else if (a === 'signin') busy(VVSync.signIn().then(VVSync.syncNow));
+        else if (a === 'signin') busy(VVSync.signIn());
         else if (a === 'now') busy(VVSync.syncNow());
-        else if (a === 'off' && confirm('Turn off sync? Your data stays in this browser and in your Drive copy.')) VVSync.disable();
-        else if (a === 'del' && confirm('Delete the copy in your Google Drive? This browser keeps its data.')) busy(VVSync.deleteRemote());
+        else if (a === 'switch' || a === 'switchno') { switching = a === 'switch'; draw(VVSync.status()); }
+        else if (a === 'switchgo') { var rv = host.querySelector('[data-sync-revoke]'); switching = false; busy(VVSync.switchAccount(!!(rv && rv.checked))); }
+        else if (a === 'off' && confirm('Stop syncing in this browser? Your data stays here and in your Drive copy; your other devices keep syncing.')) VVSync.disable();
+        else if (a === 'del' && confirm('Delete the copy in your Google Drive? This browser keeps its data. (Any other device that is still syncing will upload its copy again.)')) busy(VVSync.deleteRemote());
       };
     });
+  }
+  // site version + whether THIS page is current (2026-11-21, with vv-reader.js's auto-reload): from offline.json's src (build_deploy
+  // §7) and window.__vvUpdate. Shown only where offline.json exists (academy, public site); nothing on the search/sister sites.
+  function showVersion(el) {
+    if (!el) return;
+    var u = window.__vvUpdate;
+    var draw = function (src) {
+      if (!src || !src.commit) { el.style.display = 'none'; return; }
+      var d = new Date(src.at), when = isNaN(d) ? '' : d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      var pg = !u ? '' : u.state === 'current' ? ' · this page is up to date' : u.state === 'waiting' ? ' · this page has been updated — it reloads by itself when you are not typing (at most once an hour)' : '';
+      el.style.display = ''; el.textContent = 'Site version ' + src.commit + (when ? ' · ' + when : '') + pg;
+    };
+    if (u && u.src) return draw(u.src);
+    fetch('offline.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) { draw(m && m.src); }, function () { draw(null); });
   }
   var ovEl = null;
   function open() {
@@ -194,6 +248,7 @@
     }
     reflect(ovEl.querySelector('#vvset-box'));
     if (ovEl.querySelector('.vvset-syncst')) syncUI(ovEl.querySelector('#vvset-box'));
+    showVersion(ovEl.querySelector('.vvset-ver'));
     ovEl.classList.add('on');
     if (window.__vvHintUsed) window.__vvHintUsed();   // opening ⚙ retires the reading-page hint (feedback #4)
   }
@@ -225,8 +280,12 @@
     dictEl.style.top = (r.bottom + 6) + 'px';
     dictEl.style.left = Math.max(8, Math.min(r.right - w, document.documentElement.clientWidth - w - 8)) + 'px';
     var inp = dictEl.querySelector('input'); inp.value = prefill || ''; inp.focus(); inp.select();
+    // the dictionary is an online site (sanskritkosha.com): with no network say so here, instead of opening a tab that can only fail (2026-12-06)
+    var dsm = dictEl.querySelector('small'), dnote = function () { if (navigator.onLine === false) { dsm.textContent = 'You are offline — the dictionary (sanskritkosha.com) needs the internet. Saved texts and their word cards still work.'; dsm.style.color = '#b45309'; return true; } return false; };
+    dnote();
     dictEl.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault(); var q = inp.value.trim(); if (!q) return;
+      if (dnote()) return;
       var ku = KOSHA + encodeURIComponent(deva(q)); if (window.VVStore && VVStore.openTab) VVStore.openTab(ku, VVStore.KOSHA_TAB); else { var tab = window.open(ku, 'vv-kosha'); if (tab) try { tab.opener = null; } catch (x) {} }   // ONE reusable kosha tab (batch 2 #2)
       closeDict();
     });
@@ -280,8 +339,11 @@
     menuEl.innerHTML = '<div data-m="set">' + item('⚙', 'Settings', 'Text size, script, word grammar, markers') + '</div>'
       + item('★', 'My library', 'Bookmarks, highlights, notes · backup', 'library.html')
       + '<div data-m="off" hidden></div>'
+      // device help, promoted out of the small bottom row (Harsha 2026-12-07: "not easily discoverable"); the sister site has no help pages
+      + (sister ? '' : '<hr><div class="mh">On your devices</div>' + item('📱', 'Use it as an app', 'Home screen, Dock or Start menu — Mac, Windows, iPhone/iPad, Android', 'help-mobile.html')
+        + item('⤓', 'Read offline', 'Save texts to read and search with no connection', 'help-offline.html'))
       + '<hr><div class="mh">Go to</div><div class="go">' + GO.filter(function (g) { return g[3]; }).map(function (g) { return item(g[0], g[1], '', 'index.html#' + g[2]); }).join('') + '</div>'
-      + (sister ? '' : '<hr><div class="hrow"><a href="help-mobile.html" role="menuitem">📱 App</a><a href="help-settings.html" role="menuitem">❓ Help</a>'
+      + (sister ? '' : '<hr><div class="hrow"><a href="help-settings.html" role="menuitem">❓ Help</a>'
         + '<a href="about.html" role="menuitem">ℹ Sources</a><a href="privacy.html" role="menuitem">🔒 Privacy</a></div>');
     document.body.appendChild(menuEl);
     [].forEach.call(menuEl.querySelectorAll('.go a'), function (a) { a.addEventListener('click', closeMenu); });   // same-page hash links: close the menu

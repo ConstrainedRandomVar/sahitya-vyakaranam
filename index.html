@@ -182,6 +182,14 @@
  .rcard:hover{box-shadow:0 2px 10px rgba(0,0,0,.08);border-color:#c9a35a}
  .rcard .rtitle{font-size:16px;font-weight:600;color:#3a2f2a;font-family:"Noto Serif Devanagari","Kohinoor Devanagari","Devanagari MT",serif}
  .rcard .rlat{font-size:11px;color:#7a6a55;margin-top:-3px}
+ /* saved-for-offline marks + offline banner (app.js paintOffline, 2026-12-06) */
+ .offmark{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;font-size:10.5px;font-weight:600;color:#166534;background:#dcfce7;border:1px solid #bbf7d0;vertical-align:1px;white-space:nowrap}
+ .rcard.off-dim{opacity:.45} .rcard.off-dim:hover{opacity:.7}
+ .off-banner{margin:0 0 12px;padding:8px 12px;border:1px solid #f0d999;background:#fffbeb;color:#3a2f2a;border-radius:8px;font-size:14px;line-height:1.5}
+ .off-banner a{color:#b45309;font-weight:600;white-space:nowrap}
+ :root[data-theme=dark] .offmark{color:#86efac;background:#14301f;border-color:#1f5133}
+ :root[data-theme=dark] .off-banner{background:#22201a;border-color:#6b5a2a;color:#e6e8ec}
+ :root[data-theme=dark] .off-banner a{color:#a5b4fc}
  .offers{display:flex;gap:5px;flex-wrap:wrap;align-items:center}   /* pills top-aligned right under the name in every card (spare space falls to the bottom; Harsha 2026-10-27) */
  .pill{font-size:10px;line-height:1.6;padding:0 7px;border-radius:999px;border:1px solid;white-space:nowrap}
  .pill.mula{color:#a07b1e;border-color:#d8c08a;background:#fbf6ea}
@@ -221,7 +229,7 @@
  :root[data-theme=dark] .sec-head .sec-prog,:root[data-theme=dark] .dash-head{color:#bcc2cb}
  :root[data-theme=dark] .vy-panel{background:#1a1f2b;border-color:#2b3550}
  :root[data-theme=dark] .vy-panel .sec-head{color:#9fb3f5;border-bottom-color:#2b3550}
- :root[data-theme=dark] .fold-sec .sec-head:hover .sec-fold{color:#a5b4fc}
+ :root[data-theme=dark] .fold-sec .sec-head:hover .sec-fold{color:#f5b544}
  :root[data-theme=dark] .vv-credit{border-top-color:#3a3226;color:#bcc2cb}
  :root[data-theme=dark] .home-lead .l1{color:#e6e8ec}
  :root[data-theme=dark] .home-lead .l2,:root[data-theme=dark] .gnote,:root[data-theme=dark] .muted,:root[data-theme=dark] .picker-sub,:root[data-theme=dark] .lane-label,:root[data-theme=dark] .lane-sub,:root[data-theme=dark] .dash-setting,:root[data-theme=dark] .stats,:root[data-theme=dark] .category-stats,:root[data-theme=dark] .card .label,:root[data-theme=dark] .picker-level label,:root[data-theme=dark] .scope-toggle,:root[data-theme=dark] .scope-toggle .scope-head,:root[data-theme=dark] .deep-toggle,:root[data-theme=dark] .skills-toggle,:root[data-theme=dark] .skills-toggle .skills-head,:root[data-theme=dark] .quiz-head .label,:root[data-theme=dark] .quiz-head .mode-tag,:root[data-theme=dark] .quiz-head .batch,:root[data-theme=dark] .quiz-head .streak,:root[data-theme=dark] .prompt-hint,:root[data-theme=dark] .src,:root[data-theme=dark] .report-area,:root[data-theme=dark] .report-autosent-note,:root[data-theme=dark] .celebrate p,:root[data-theme=dark] .tutorial-head,:root[data-theme=dark] .tutcode,:root[data-theme=dark] .readgroup-head .gtitle .lat,:root[data-theme=dark] .readgroup-head .gcount,:root[data-theme=dark] .rcard .rlat,:root[data-theme=dark] .rnote,:root[data-theme=dark] .modedesc,:root[data-theme=dark] .anv-legend,:root[data-theme=dark] .set-row .set-hint{color:#bcc2cb}
@@ -260,14 +268,15 @@
  :root[data-theme=dark] .pill.bhasya{color:#7ab0ff;border-color:#2c4570;background:#151d2c}
  :root[data-theme=dark] .pill.more{color:#bcc2cb;border-color:#3a3f4a;background:#1c1f26}
  :root[data-theme=dark] .anv-line{border-color:#6b5a2c} :root[data-theme=dark] .anv-model{background:#241f12}
- :root[data-theme=dark] body>footer a{color:#f5b544 !important}   /* the Sources link carries an inline light-mode colour */
+ :root[data-theme=dark] body>footer a{color:#f5b544 !important}
+ :root[data-theme=dark] .vv-site-about{color:#bcc2cb !important}   /* the Sources link carries an inline light-mode colour */
  :root[data-theme=dark] .anv-sup{color:#6fd08f} :root[data-theme=dark] .anv-park{color:#8a909a} :root[data-theme=dark] .anv-gap{color:#4a4f5a}
 </style></head><body>
 <header><button id="homeBtn" data-vv-brand data-short="सा·व्या" title="साहित्य-व्याकरणम् — Home" aria-label="साहित्य-व्याकरणम् — Home" style="background:none;border:none;padding:0;margin:0;cursor:pointer;font:inherit;font-weight:800;font-size:16px;color:#f5b544;letter-spacing:.02em"><span class="bfull">साहित्य-व्याकरणम्</span><span class="bshort">सा·व्या</span></button><span style="flex:1"></span><form id="hsForm" role="search" hidden><input id="hsQ" type="search" placeholder="Smart sandhi-aware search — e.g. आत्मा एव (finds आत्मैव)" autocomplete="off" aria-label="Search all texts"></form><button id="srchBtn" title="Smart sandhi-aware search — all texts ( / )" aria-label="Search all texts" aria-expanded="false" hidden>🔍</button><button id="dictBtn" title="Sanskrit dictionary — sanskritkosha.com" aria-label="Sanskrit dictionary">📖</button><button id="gearBtn" title="Menu — settings, library, help" aria-label="Menu" aria-haspopup="true">☰</button></header>
 <div id="app">loading…</div>
-<footer style="text-align:center;font-size:13px;margin:28px 0 18px"><a href="about.html" style="color:#b45309">Sources &amp; attribution · आधाराः</a></footer>
+<footer style="text-align:center;font-size:13px;margin:28px 0 18px"><a href="about.html" style="color:#b45309">Sources &amp; attribution · आधाराः</a> · <a href="privacy.html" style="color:#b45309">Privacy</a></footer>
 
-<script src="site-config.f6dc1544ae.js"></script>
+<script src="site-config.9a526b64cd.js"></script>
 <script src="quiz-items.5ba173a31f.js"></script>
 <script src="axis-manifest.5b29286de9.js"></script>
 <script src="tutorial-manifest.9c34ae5a9b.js"></script>
@@ -277,11 +286,11 @@
 <script src="pratipadika_endings.8fcd363513.js"></script>
 <script src="flagged-wrong.b771d3697a.js"></script>
 <script src="samasa-peel.a8f1f18f36.js"></script>
-<script src="reading-nav.1d8a42d71b.js"></script>
+<script src="reading-nav.3678093b00.js"></script>
 <script>if(window.ReadingNav&&window.SITE_CONFIG)Object.assign(ReadingNav.LEVELS,SITE_CONFIG.levels||{});</script>
-<script src="vv-store.d0adeed754.js"></script>
-<script src="vv-settings.f351391ebf.js"></script>
-<script src="app.a606e00687.js"></script>
+<script src="vv-store.93b05b820a.js"></script>
+<script src="vv-settings.412b5c4110.js"></script>
+<script src="app.f122df89b4.js"></script>
 <script>
 // Freshness during churn: updateViaCache:'none' → the browser always network-fetches sw.js (never
 // its HTTP cache); reg.update() proactively checks on load; and when a NEW sw version takes control

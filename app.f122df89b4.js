@@ -6,7 +6,7 @@
 const LABELS = {
   SVD: 'savarṇadīrgha', GUN: 'guṇa', VRD: 'vṛddhi', YAN: 'yaṇ', AYA: 'ayādi', PVR: 'pūrvarūpa',
   SCU: 'ścutva', JSH: 'jaśtva', CAR: 'cartva', ANU: 'anusvāra', PSV: 'parasavarṇa',
-  NUD: 'ṅamuṭ', HKC: 'hakāra→caturtha', LAT: 'latva',
+  NUD: 'ṅamuṭ', HKC: 'hakāra→caturtha', LAT: 'latva', TUG: 'tuk-āgama (च् before छ)',
   VSS: 'visarga → s', VSR: 'visarga → r', VSO: 'visarga → o', VSL: 'visarga-lopa', ANN: 'anunāsika',
   ABT: 'no-sandhi word boundary', MIX: 'sandhi (rule unclassified)', SAMASA: 'samāsa classification',
   DHT: 'dhātu (verb-ending/tense)', VIB: 'vibhakti (case-ending)', MNG: 'word meaning',
@@ -108,6 +108,8 @@ const PROFILE_OMIT = new Set((window.VV_PROFILE && window.VV_PROFILE.omit) || []
 const ACADEMY_TOOLS = [
     { href: "https://vyakarana-corpus-chat.onrender.com/", title: "💬 जिज्ञासा · Ask the corpus", tag: "query all 15 texts", desc: "Ask in plain language — get counts &amp; cited examples of any vibhakti, kāraka role, samāsa (with recursive vigraha), sandhi, or bhāṣya feature across the whole corpus. Answers are exact, not guessed." },
     { href: "https://constrainedrandomvar.github.io/prasthanatrayi-search/", title: "🔍 अन्वेषण · Full-text search", tag: "find any phrase", desc: "Search the source texts &amp; commentaries for any word or phrase, with page-linked results." },
+    { href: "tool-vrtti.html", title: "📜 अन्वाख्यातवृत्तिः · Sūtra vṛttis, step by step", tag: "how each vṛtti is built", desc: "Every Aṣṭādhyāyī sūtra’s vṛtti, built from its words, anuvṛtti and paribhāṣās, one step at a time, with the prathamāvṛtti, the नैलेश-वृत्तिः, the Kāśikā and the Kaumudīs beside it. Beta: machine-built with AI help and still under review, so mistakes are possible — ⚑ report on any sūtra tells us.", badge: "beta" },
+    { href: "tool-translit.html", title: "🔤 लिपि-परिवर्तनम् · Script converter", tag: "Devanāgarī ⇄ IAST ⇄ ITRANS", desc: "Paste a paragraph in Devanāgarī, IAST or ITRANS and get it in IAST, Devanāgarī or ITRANS as you type — the script is detected, daṇḍas, digits and line breaks are kept; one click copies it." },
     { href: "scratchpad.html", title: "📋 शेमुषी · Shared-reading scratchpad", tag: "present a Word / Doc", desc: "Load an instructor's Word / Google-Docs document — colour-coded pūrvapakṣa · siddhānta · pratīka come across verbatim — and share a live, script-independent read-along: students follow your scroll, highlight &amp; laser, each in their own lipi." },
   ];
 function libraryCounts() {
@@ -154,7 +156,9 @@ function dashboardTools() {
   // reading; any other (site-specific) card keeps its place after these
   const rank = t => { const i = TOOL_ORDER.findIndex(re => re.test(t.href)); return i < 0 ? TOOL_ORDER.length : i; };
   const omit = t => (PROFILE_OMIT.has('corpus-chat') && /corpus-chat/.test(t.href)) || (PROFILE_OMIT.has('vedic-search') && /tool-vedic-search/.test(t.href)) || (PROFILE_OMIT.has('scratchpad') && /scratchpad/.test(t.href));
-  return all.filter(t => !omit(t)).map((t, i) => [t, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+  // a profile may list the only Tools cards it shows (prod: just the vṛtti tool — Harsha 2026-11-22; site-profiles.json toolsOnly)
+  const only = window.VV_PROFILE && window.VV_PROFILE.toolsOnly;
+  return all.filter(t => !omit(t) && (!only || only.includes(String(t.href).split('#')[0]))).map((t, i) => [t, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 const TOOL_ORDER = [/prasthanatrayi-search/, /corpus-chat/, /tool-vedic-search/, /scratchpad/];
 function openSettings() { if (window.VVSettings) window.VVSettings.open(); }
@@ -1339,17 +1343,38 @@ function renderCategorySection(kind, codes) {
 // मट्टिप्पणीसञ्चयः · My bookmarks, highlights & notes (Harsha 2026-10-21 #11; renamed from «मम स्वाध्यायः · My study» the same day): bookmarks + notes promoted out of Tools into their own section — a live
 // summary (counts, 3 latest bookmarks, 3 latest notes, each linking to its verse) + "Open my library". This site's own records
 // (they carry `site`; a local/dev copy shows all). Data stays in this browser (vv-store.js, CLAUDE.md 9i).
+function studyCountText() {   // the मट्टिप्पणीसञ्चयः section header count (this copy's records — VVStore.visible)
+  const S = window.VVStore; if (!S) return '';
+  try { const b = S.bookmarks.list().length, h = (S.highlights ? S.highlights.list() : []).length, n = S.notes.list().length;
+    return b + h + n ? `★ ${b} · 🖍 ${h} · 📝 ${n}` : 'none yet'; } catch (e) { return ''; }
+}
+// Keep the summary current (2026-11-07, beta report): Back restores the homepage from the browser's page cache, and a sync can bring
+// in records from another device while it is open — both left the counts stale until a reload. Repaint on either.
+function refreshMyStudy() {
+  const box = document.getElementById('myStudy'); if (!box) return;
+  box.innerHTML = myStudyHtml();
+  const c = document.querySelector('#studyPanel .sec-prog'); if (c) c.textContent = studyCountText();
+}
+window.addEventListener('pageshow', e => { if (e.persisted) refreshMyStudy(); });
+{ let t = null; const keys = ['bookmarks', 'collections', 'notes', 'highlights'];
+  if (window.VVStore && VVStore.onChange) VVStore.onChange(k => { if (keys.some(x => k === VVStore.NS + x)) { clearTimeout(t); t = setTimeout(refreshMyStudy, 150); } }); }
 function myStudyHtml() {
   const S = window.VVStore; if (!S) return '';
   const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const mine = r => !S.SITE || S.SITE === 'local' || !r.site || r.site === S.SITE;
+  const mine = r => true;   // list() already returns only what THIS copy shows (VVStore.visible, 2026-11-07)
   let bms = [], notes = [], hls = [], cols = 0;
   try { bms = S.bookmarks.list().filter(mine).sort((a, b) => (b.created || '').localeCompare(a.created || '')); notes = S.notes.list().filter(mine); cols = S.collections.list().length; hls = (S.highlights ? S.highlights.list() : []).filter(mine); } catch (e) {}
   if (!bms.length && !notes.length && !hls.length) return '<div class="study-empty">☆ on any reading page bookmarks the verse you are at; select text to 🖍 highlight or bookmark a passage; 📝 keeps a note for the verse. They collect here.</div>';
+  // ☁ (2026-11-07): sync is a SAFE COPY even on one device (browsers clear site data; Safari after 7 days unvisited) — say so here
+  let syncOn = false; try { syncOn = localStorage.getItem('vvsync:on') === '1'; } catch (e) {}
+  const syncNote = S.SITE === 'search' ? '' : syncOn ? ' · <span class="study-sync">☁ kept safe in your Google Drive</span>'
+    : ' · <a href="#" class="study-sync" onclick="event.preventDefault();openSettings();var s=document.getElementById(\'vvset-sync\');if(s)s.scrollIntoView({block:\'center\'})" title="Browsers can clear what a site stores (clearing history; Safari after 7 days without a visit). Sync keeps a copy in your own Google Drive — even if you use only this device.">☁ not backed up — keep them safe with Google Drive sync</a>';
   const hlUrl = h => h.url.split('#')[0].split('?')[0] + '?hl=' + encodeURIComponent((h.text || '').split(/\s+/).slice(0, 8).join(' ')) + '&hv=1' + (h.ref ? '#v-' + h.ref : '');
   const row = (url, title, sub) => `<a class="study-row" href="${esc(url)}"><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</a>`;
   const cut = (x, n) => { x = String(x || '').replace(/\s+/g, ' ').trim(); return x.length > n ? x.slice(0, n) + '…' : x; };
-  return `<div class="study-counts">★ ${bms.length} bookmark${bms.length === 1 ? '' : 's'} · ${cols} collection${cols === 1 ? '' : 's'} · 🖍 ${hls.length} highlight${hls.length === 1 ? '' : 's'} · 📝 ${notes.length} note${notes.length === 1 ? '' : 's'} · <a href="library.html">Open my library →</a></div>
+  // each count opens the library on that kind (2026-11-07: a reader saw the counts but not the library's filter buttons)
+  const cnt = (h, n, w) => `<a class="study-cnt" href="library.html#${h}">${n} ${w}${n === 1 ? '' : 's'}</a>`;
+  return `<div class="study-counts">★ ${cnt('bookmarks', bms.length, 'bookmark')} · 🗂 ${cnt('collections', cols, 'collection')} · 🖍 ${cnt('highlights', hls.length, 'highlight')} · 📝 ${cnt('notes', notes.length, 'note')} · <a href="library.html">Open my library →</a>${syncNote}</div>
     <div class="study-cols">
       <div class="study-col"><div class="study-h">Latest bookmarks</div>${bms.slice(0, 3).map(b => row(b.url, b.title || 'bookmark', cut(b.excerpt, 70))).join('') || '<div class="study-none">none yet</div>'}</div>
       <div class="study-col"><div class="study-h">Latest highlights</div>${hls.slice(0, 3).map(h => row(hlUrl(h), h.title || h.ref, cut(h.text, 60) + ((h.tags || []).length ? '  #' + h.tags.join(' #') : ''))).join('') || '<div class="study-none">none yet</div>'}</div>
@@ -1377,16 +1402,18 @@ function renderDashboard() {
   // has no SITE_CONFIG, so this academy list applies unchanged.
   const READING_TEXTS = (window.SITE_CONFIG && window.SITE_CONFIG.readingTexts) || [
     { dv: 'भगवद्गीता', lat: 'Bhagavad-gītā', file: 'reading-gita.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'bharka', 'dhanapati', 'sridhari', 'nilakanthi', 'madhusudani', 'shankaranandi'] },
-    { dv: 'ईशा', lat: 'Īśā', file: 'reading-isha.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika'] },
-    { dv: 'केन', lat: 'Kena', file: 'reading-kena.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika'], note: 'भाष्यम्: pada + vākya' },
-    { dv: 'कठ', lat: 'Kaṭha', file: 'reading-kathaka.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika'] },
-    { dv: 'प्रश्न', lat: 'Praśna', file: 'reading-prashna.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika'] },
-    { dv: 'मुण्डक', lat: 'Muṇḍaka', file: 'reading-mundaka.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika'] },
-    { dv: 'माण्डूक्य', lat: 'Māṇḍūkya', file: 'reading-mandukya.html', group: 'prasthana', offers: ['mula', 'karika', 'bhasya', 'tika'] },
-    { dv: 'तैत्तिरीय', lat: 'Taittirīya', file: 'reading-taitiriya.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'vartika', 'vanamala'] },
-    { dv: 'ऐतरेय', lat: 'Aitareya', file: 'reading-aitareya.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika'] },
-    { dv: 'छान्दोग्य', lat: 'Chāndogya', file: 'reading-chandogya.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika'] },
-    { dv: 'बृहदारण्यक', lat: 'Bṛhadāraṇyaka', file: 'reading-brha.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'vartika', 'vsara'], note: 'वार्त्तिकम् + शास्त्रप्रकाशिका · वार्तिकसारः + लघुसङ्ग्रहा' },
+    { dv: 'ईशा', lat: 'Īśā', file: 'reading-isha.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'tippani', 'mrifn', 'maniprabha'] },
+    { dv: 'केन', lat: 'Kena', file: 'reading-kena.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'tippani', 'mrifn', 'anubhuti', 'maniprabha'], note: 'भाष्यम्: pada + vākya · अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },
+    { dv: 'कठ', lat: 'Kaṭha', file: 'reading-kathaka.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'tippani', 'mrifn', 'anubhuti', 'maniprabha'], note: 'अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },
+    { dv: 'प्रश्न', lat: 'Praśna', file: 'reading-prashna.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'tippani', 'mrifn', 'anubhuti', 'maniprabha'], note: 'अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },
+    { dv: 'मुण्डक', lat: 'Muṇḍaka', file: 'reading-mundaka.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'tippani', 'mrifn', 'anubhuti', 'maniprabha'], note: 'अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },
+    { dv: 'माण्डूक्य', lat: 'Māṇḍūkya', file: 'reading-mandukya.html', group: 'prasthana', offers: ['mula', 'karika', 'bhasya', 'tika', 'tippani', 'mrifn', 'maniprabha'] },
+    { dv: 'तैत्तिरीय', lat: 'Taittirīya', file: 'reading-taitiriya.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'vartika', 'vanamala', 'tippani', 'mrifn', 'anubhuti', 'maniprabha'], note: 'अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },
+    { dv: 'ऐतरेय', lat: 'Aitareya', file: 'reading-aitareya.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'tippani', 'mrifn', 'anubhuti', 'maniprabha'], note: 'अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },
+    { dv: 'छान्दोग्य', lat: 'Chāndogya', file: 'reading-chandogya.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'tippani', 'mrifn', 'narendrapuri', 'abhinava', 'anubhuti', 'mitakshara'], note: 'अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },
+    { dv: 'बृहदारण्यक', lat: 'Bṛhadāraṇyaka', file: 'reading-brha.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'vartika', 'vsara', 'tippani', 'mrifn', 'anubhuti', 'mitakshara'], note: 'वार्त्तिकम् + शास्त्रप्रकाशिका · वार्तिकसारः + लघुसङ्ग्रहा · अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },
+    { dv: 'श्वेताश्वतर', lat: 'Śvetāśvatara', file: 'reading-shveta.html', group: 'prasthana', offers: ['mula', 'bhasya', 'anubhuti'], note: 'अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },   // 2026-11-09 (ĀA 1927 print; word analysis: Gemini)
+    { dv: 'कैवल्य', lat: 'Kaivalya', file: 'reading-kaivalya.html', group: 'prasthana', offers: ['mula', 'dipika'], note: 'शङ्करानन्दकृता दीपिका' },   // 2026-12-06 (NSP 1910 print; word analysis: Gemini)
     { dv: 'ब्रह्मसूत्र', lat: 'Brahma-sūtra', file: 'reading-bs.html', group: 'prasthana', offers: ['mula', 'bhasya', 'nyayamala', 'nyayanirnaya', 'ratnaprabha', 'brahmatattva'],
       note: 'रत्नप्रभा + पूर्णानन्दी (उपोद्घातः, १.१.१–३)' },   // Pūrṇānandī opens INSIDE the Ratnaprabhā lane (fold-outs) — named like the Bṛhad card's वार्त्तिकम् + शास्त्रप्रकाशिका, not as a lane of its own (Harsha 2026-10-26)
     { dv: 'विवेकचूडामणि', lat: 'Vivekacūḍāmaṇi', file: 'reading-vc.html', group: 'prakarana', offers: ['mula', 'vyakhya'], note: 'व्याख्या: श्रीचन्द्रशेखरभारती' },
@@ -1394,6 +1421,9 @@ function renderDashboard() {
     { dv: 'आत्मबोधः', lat: 'Ātmabodha', file: 'reading-ab.html', group: 'prakarana', offers: ['mula', 'tika'] },
     { dv: 'उपदेशसारम्', lat: 'Upadeśa Sāram', file: 'reading-ups.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'टीका: श्रीगणपतिमुनिः' },
     { dv: 'सद्दर्शनम्', lat: 'Sad-darśanam', file: 'reading-sad.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'टीका: श्रीकपालिशास्त्री', tikaHide: 'sad-tika' },
+    { dv: 'सर्ववेदान्तसिद्धान्तसारसङ्ग्रहः', lat: 'Sarvavedānta-siddhānta-sāra-saṅgraha', file: 'reading-svs.html', group: 'prakarana', offers: ['mula'], note: '१००६ श्लोकाः' },   // 2026-11-05 (word analysis: Tamal Maharaj)
+    { dv: 'दृग्दृश्यविवेकः', lat: 'Dṛg-dṛśya-viveka', file: 'reading-ddv.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'टीका: श्रीब्रह्मानन्दभारती' },   // 2026-11-07 (word analysis: Tamal Maharaj; collated with three texts) · वाक्यसुधाटीका lane 2026-11-10
+    { dv: 'श्रीरमणगीता', lat: 'Śrī Ramaṇa Gītā', file: 'reading-rg.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'प्रकाशः: श्रीकपालिशास्त्री · १८ अध्यायाः' },   // 2026-11-22 (1946 Ramaṇāśrama print, OCR-proofed; word analysis: Gemini)
     { dv: 'विचारसागरः', lat: 'Vicārasāgara', file: 'reading-vicharasagara-1.html', group: 'prakarana', offers: ['mula'], note: '७ तरङ्गाः · गद्यम्' },
     // निबन्धाः · In-depth studies (renamed from "Monographs" 2026-10-21; academy only, not on prod) — modern studies (not prakaraṇa): prose (Tamil / English) with Sanskrit quotations; reading-only (no
     // quiz / node / tutorial fan-out for non-Sanskrit texts — Harsha 2026-10-01). Built outside this repo: Tamil-Texts;
@@ -1411,7 +1441,10 @@ function renderDashboard() {
     sridhari: ['श्रीधरी', 'bhasya'], madhusudani: ['मधुसूदनी', 'bhasya'], nilakanthi: ['नीलकण्ठी', 'bhasya'],   // Gītā verse-commentary lanes (2026-10-21)
     vanamala: ['वनमाला', 'bhasya'], ratnaprabha: ['रत्नप्रभा', 'bhasya'], purnanandi: ['पूर्णानन्दी', 'bhasya'],   // Taittirīya / BS lanes (2026-10-24)
     brahmatattva: ['ब्रह्मतत्त्वप्रकाशिका', 'bhasya'],   // BS vṛtti lane (2026-10-25)
-    shankaranandi: ['शङ्करानन्दी', 'bhasya'] };   // Gītā verse-commentary lane (2026-10-25)
+    shankaranandi: ['शङ्करानन्दी', 'bhasya'],   // Gītā verse-commentary lane (2026-10-25)
+    tippani: ['गोविन्दप्रसादिनी', 'bhasya'], mrifn: ['शास्त्रि-टिप्पणी', 'bhasya'], narendrapuri: ['नरेन्द्रपुरी-टिप्पणम्', 'bhasya'],   // upaniṣad ṭippaṇī lanes (2026-10-30 / 11-05)
+    abhinava: ['अभिनवनारायणीया', 'bhasya'], anubhuti: ['अनुभूतिप्रकाशः', 'bhasya'],
+    maniprabha: ['मणिप्रभा', 'bhasya'], mitakshara: ['मिताक्षरा', 'bhasya'], dipika: ['दीपिका', 'bhasya'] };   // + Nityānandāśrama on Chāndogya/Bṛhad (same 1910 book)   // Svāmī Amaradāsa's verse commentary on 8 Upaniṣads (NSP 1910; 2026-11-06)   // Chāndogya ṭīkā · Vidyāraṇya's verse digest (+ मितप्रकाशविवृतिः, in the note) (2026-11-05/06)
   const MAXP = 4;   // more than this → the rest behind a "+N …" pill (shown on card hover, or a tap on "…"); the card's note line folds
                     // with them (Harsha 2026-10-25: the Bṛhad card folds like the Gītā's — even a single extra pill, "+1 …")
   const readOffers = t => {
@@ -1434,9 +1467,7 @@ function renderDashboard() {
   const isShut = id => { const [k, shutVal, dflt] = FOLD_SECS[id]; let v; try { v = VVStore.prefs.get(k, undefined); } catch (e) {} return v === undefined ? dflt : v === shutVal; };
   const foldHead = (id, inner, count) => `<h2 class="sec-head" data-fold="${id}"><button class="sec-fold" aria-expanded="${!isShut(id)}" title="show / hide this section">${isShut(id) ? '▸' : '▾'}</button>${inner}${count ? `<span class="sec-prog">${count}</span>` : ''}</h2>`;
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-  const studyCount = (() => { const S = window.VVStore; if (!S) return ''; try { const mine = r => !S.SITE || S.SITE === 'local' || !r.site || r.site === S.SITE;
-    const b = S.bookmarks.list().filter(mine).length, h = (S.highlights ? S.highlights.list() : []).filter(mine).length, n = S.notes.list().filter(mine).length;
-    return b + h + n ? `★ ${b} · 🖍 ${h} · 📝 ${n}` : 'none yet'; } catch (e) { return ''; } })();
+  const studyCount = studyCountText();
   // निबन्धाः · In-depth studies — collapsed by default, remembered (Harsha 2026-10-21 #9)
   const nibOpen = !!(window.VVStore && VVStore.prefs && VVStore.prefs.get('home:nibandha-open', false));
   const sister = !!(window.SITE_CONFIG && window.SITE_CONFIG.readGroups);
@@ -1470,6 +1501,7 @@ function renderDashboard() {
         <div class="readgroup-head"><span class="gtitle">प्रस्थानत्रयी <span class="lat">· Prasthāna-trayī with commentaries</span></span><span class="gcount">मूलम् + भाष्यम् + टीका / वार्त्तिकम्</span></div>
         <div class="gnote">ṭīkā = Ānandagiri's ṭīkā unless stated otherwise</div>
         <div class="readgrid">${readGroup('prasthana')}</div>
+        ${PROFILE_OMIT.has('vichara-index') ? '' /* prod: held back until it's more useful (Harsha 2026-11-07) */ : '<div class="gnote"><a href="vichara-index.html">🔎 विचारानुक्रमणी</a> — an index of the argued discussions (vicāras) in the Upaniṣad and Gītā bhāṣyas, by topic and by text</div>'}
       </div>
       <div class="readgroup">
         <div class="readgroup-head"><span class="gtitle">प्रकरण-ग्रन्थाः <span class="lat">· Prakaraṇa</span></span><span class="gcount">मूलम् + टीका / व्याख्या</span></div>
@@ -1511,6 +1543,14 @@ function renderDashboard() {
         <a class="rcard modecard" id="clauseBtn"><div class="rtitle">🪢 वाक्य-विभाग</div><div class="modetag">carve the clauses</div><div class="modedesc">Split the verse into clauses (वाक्य): find each clause-head, group its words, then supply the अध्याहार — the unstated कर्ता and any implied verb. The step before वाक्य-विग्रह.</div></a>
       </div>
     </div>
+    ${sister ? '' : `<div class="dash-lane">
+      <div class="lane-label">🔤 वर्णाः अनुबन्धाश्च · Letters, it-letters &amp; pratyāhāras</div>
+      <div class="readgrid modegrid">
+        <a class="rcard modecard" href="tool-shivasutra.html"><div class="rtitle">🟩 माहेश्वर-सूत्राणि</div><div class="modetag">walk a pratyāhāra</div><div class="modedesc">The 14 Śiva-sūtras as a grid of sound classes: learn the rows, the nasals, sibilants, semivowels, hard and soft, the 14 it-letters — then walk any pratyāhāra from its first letter to its it-letter.</div></a>
+        <a class="rcard modecard" href="tool-it-pratyaya.html"><div class="rtitle">✂️ प्रत्ययानाम् इत्-संज्ञा</div><div class="modetag">which letters fall off, and why</div><div class="modedesc">For 82 pratyayas taught in sūtras 3.1.7–3.4.18 (sanādi, vikaraṇa, kṛtya, kṛt): mark each it-letter and the rule that makes it one (1.3.2–1.3.8), say what is left after 1.3.9, and whether it is sārvadhātuka or ārdhadhātuka.</div></a>
+        <a class="rcard modecard" href="tool-krdanta.html"><div class="rtitle">🔨 कृदन्त-रूपाणि</div><div class="modetag">build the forms</div><div class="modedesc">About 360 common dhātus with ल्युट्, अनीयर्, ण्वुल्, तुमुन्, तव्य, तृच्, क्त and क्तवतु: type the form (ITRANS is fine), name the pratyaya or the dhātu behind a form, fill a dhātu’s whole row, tell seṭ from aniṭ.</div></a>
+      </div>
+    </div>`}   <!-- gym nodes for letters (Harsha 2026-11-30); standalone pages, not counted in the nodes-mastered total -->
     <div class="dash-lane">
       <div class="lane-label">🎯 साधना · Disciplined drill</div>
       <div class="dash-actions">
@@ -1531,7 +1571,7 @@ function renderDashboard() {
       <div class="readgrid resgrid">${g.items.map(r => `<a class="rcard rescard" href="${r.url}" target="_blank" rel="noopener"><div class="rtitle">${r.name} <span class="ext">↗</span></div><div class="rhost">${resHost(r.url)}</div>${r.desc ? `<div class="modedesc">${r.desc}</div>` : ''}</a>`).join('')}</div></div>`).join('')}
     </div>
     </section>`}
-    ${sister ? '' : '<footer class="vv-credit">Texts © their respective owners — principally Sri Sharada Peetham, Sringeri — see <a href="about.html">Sources</a>. Translations and grammatical apparatus are new (partly machine-made).</footer>'}
+    ${sister ? '' : '<footer class="vv-credit">Texts © their respective owners — principally Sri Sharada Peetham, Sringeri — see <a href="about.html">Sources</a>. Translations and grammatical apparatus are new (partly machine-made). · <a href="privacy.html">Privacy</a></footer>'}
 `;
   document.getElementById('adaptiveBtn').onclick = () => startQuiz('adaptive');
   document.getElementById('mixBtn').onclick = () => startQuiz('mixed');
@@ -1554,6 +1594,52 @@ function renderDashboard() {
   app.querySelectorAll('[data-reflect]').forEach(b => b.onclick = () => { location.href = b.dataset.reflect; });
   app.querySelectorAll('.card').forEach(el => el.onclick = () => onNodeCardClick(el.dataset.code));
   openSectionFromHash();
+  offlineMarks();
+}
+// SAVED-FOR-OFFLINE MARKS (Harsha 2026-12-06): a text card saved on this device (☰ → ⤓ Save this text for offline, app/vv-offline.js)
+// shows «✓ offline»; with no network a one-line banner lists the saved texts (links) and the other cards are dimmed — still
+// clickable (the service worker shows its «You are offline» page). The record is vv-offline.js's own (list() = the saved texts
+// whose first page is really in the cache); its vv:offline-changed event (this tab) and the localStorage 'storage' event (another
+// tab, e.g. ★ My library → Offline → Remove) repaint. Same on the academy, the public site and the sister site (app.js is shared).
+let OFF_ITEMS = null, offWired = false;
+function offlineMarks() {
+  if (!('caches' in window) || !navigator.serviceWorker || !window.isSecureContext) return;
+  if (!offWired) {
+    offWired = true;
+    addEventListener('offline', paintOffline);
+    addEventListener('online', () => { paintOffline(); offlineMarks(); });
+    addEventListener('vv:offline-changed', () => offlineMarks());
+    addEventListener('storage', e => { if (e.key && e.key.indexOf('vv_offline:') === 0) offlineMarks(); });
+  }
+  const go = () => VVOffline.list().then(items => { OFF_ITEMS = items; paintOffline(); }, () => { OFF_ITEMS = OFF_ITEMS || []; paintOffline(); });
+  if (window.VVOffline) return go();
+  if (document.getElementById('vvoff-js')) return;   // loading — its onload paints whatever is on screen then
+  const sc = document.createElement('script'); sc.id = 'vvoff-js'; sc.src = 'vv-offline.js';
+  sc.onload = () => { if (window.VVOffline) go(); else { OFF_ITEMS = []; paintOffline(); } };
+  sc.onerror = () => { OFF_ITEMS = []; paintOffline(); };   // a site without offline reading: offline banner = nothing saved
+  document.head.appendChild(sc);
+}
+function paintOffline() {
+  const app = document.getElementById('app'), texts = document.getElementById('textsPanel');
+  if (!app || !texts) return;   // not on the homepage dashboard (a quiz / tutorial screen)
+  const items = OFF_ITEMS || [], off = navigator.onLine === false, byFile = new Map();
+  items.forEach(it => (it.pages || []).forEach(p => byFile.set(p, it)));
+  const nameOf = new Map();
+  app.querySelectorAll('.rcard[data-reflect]').forEach(c => {
+    const it = byFile.get(c.dataset.reflect), lat = c.querySelector('.rlat');
+    let m = c.querySelector('.offmark');
+    if (it && !m && lat) { m = document.createElement('span'); m.className = 'offmark'; m.textContent = '✓ offline'; m.title = 'saved on this device'; lat.appendChild(m); }
+    else if (!it && m) m.remove();
+    if (it && lat && !nameOf.has(it.key)) nameOf.set(it.key, (lat.firstChild && lat.firstChild.nodeType === 3 ? lat.firstChild.nodeValue : '').trim());
+    c.classList.toggle('off-dim', off && !it);
+    if (off && !it) c.title = 'not saved on this device — needs the internet'; else if (c.title) c.removeAttribute('title');
+  });
+  let b = document.getElementById('offBanner');
+  if (!off) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'offBanner'; b.className = 'off-banner'; b.setAttribute('role', 'status'); app.prepend(b); }
+  b.innerHTML = items.length
+    ? '<b>Offline</b> — saved on this device: ' + items.map(it => `<a href="${esc(it.first)}">${esc(nameOf.get(it.key) || it.title)}</a>`).join(' · ') + ' · <a href="help-offline.html">help</a>'
+    : '<b>Offline</b> — nothing saved yet. While online, open a text and use ☰ → ⤓ <i>Save this text for offline</i> (<a href="help-offline.html">how</a>).';
 }
 // ☰ menu "Go to" links (2026-10-24) land here as index.html#<sectionId>: unfold that section (remembered, like a heading click)
 // and scroll to it. Also on hashchange (a link clicked while already on the homepage, or from another SPA screen).
@@ -5476,7 +5562,9 @@ function renderTutorialPicker() {
 // 🔍 in the header (Harsha 2026-10-17): a box that searches ALL texts — Enter opens the full-text search site with the query
 // (search.html runs ?q= on load; no text/category filter = every text) in ONE reusable search tab (batch 2 #2, was same tab). "/" opens it
 // (not while typing in a field). Academy + public site only — the sister site's texts are not in that search index.
-const FULLTEXT_SEARCH_URL = 'https://constrainedrandomvar.github.io/prasthanatrayi-search/';
+// relative (2026-12-06; was the absolute github.io URL): the same address on github.io, and it keeps the search on THIS origin's
+// layout everywhere — the search site's worker, which the reading sites install for offline search, serves it (= vv-insearch.js SEARCH)
+const FULLTEXT_SEARCH_URL = '../prasthanatrayi-search/';
 function initHeaderSearch() {
   const btn = document.getElementById('srchBtn'), form = document.getElementById('hsForm'), q = document.getElementById('hsQ');
   if (!btn || !form || !q || (window.SITE_CONFIG && window.SITE_CONFIG.readGroups)) return;
